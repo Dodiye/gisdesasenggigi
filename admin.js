@@ -300,7 +300,7 @@ function buildReport(o){
     <div class="wrap"><div class="kop"><div class="a">PEMERINTAH KABUPATEN ${esc(CFG.KABUPATEN.toUpperCase())}</div><div class="a">KECAMATAN ${esc(CFG.KECAMATAN.toUpperCase())}</div><div class="b">${esc(NAMA_DESA.toUpperCase())}</div><div class="c">Provinsi ${esc(CFG.PROVINSI)}</div></div>
     <h1>Laporan Data Wilayah</h1><div class="meta">${esc(nama)} · Keadaan per ${tgl}</div>
     ${b}
-    <p class="note" style="margin-top:14px">Sumber: Sistem Informasi Geografis ${esc(NAMA_DESA)} (hasil survei lapangan). Panjang dan luas dihitung otomatis dari peta.</p>
+    <p class="note" style="margin-top:14px">Sumber: Sistem Informasi Geografis ${esc(NAMA_DESA)} (hasil survei lapangan). Panjang dan luas dihitung otomatis dari peta.${features.some(f => f.props.osm_id) ? ' Sebagian data bersumber dari © kontributor OpenStreetMap (ODbL).' : ''}</p>
     <div class="ttd"><div>${esc(NAMA_DESA.replace(/^Desa\s+/i,''))}, ${tgl}<br>${esc(o.jabatan || 'Kepala Desa')}<div class="sp"></div><b><u>${esc(o.ttd || '(.................................)')}</u></b></div></div></div></body></html>`;
 }
 
@@ -521,3 +521,4 @@ if (!sb){
     await sb.auth.signOut();
   };
 }
+window.__appReady = true;

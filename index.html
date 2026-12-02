@@ -140,7 +140,8 @@
 
       <div data-perm="edit">
         <h3>Impor Data</h3>
-        <label class="muted">Impor sebagai</label>
+        <button class="btn full" id="btnOsm" style="margin-bottom:10px">🌍 Impor dari OpenStreetMap</button>
+        <label class="muted">Atau dari file GeoJSON — impor sebagai</label>
         <select id="importAs" class="input" style="margin:4px 0 8px"></select>
         <input type="file" id="importFile" accept=".geojson,.json" class="input">
         <p class="muted">Data dari file akan <b>ditambahkan</b> ke database.</p>
@@ -193,6 +194,29 @@
 <div id="lightbox" class="hidden"><img id="lightboxImg" alt=""><span id="lightboxCap"></span></div>
 <div id="toast"></div>
 
+<!-- Pendeteksi kesalahan: menampilkan penyebab bila aplikasi gagal dimuat -->
+<script>
+  window.__errs = [];
+  function __showErr(){
+    var b = document.getElementById('loginErr'); if (!b || !__errs.length) return;
+    var list = __errs.filter(function(m,i){ return __errs.indexOf(m)===i; }); var real = list.filter(function(m){ return !/^Script error/.test(m); }); if (real.length) list = real; list = list.slice(0,4);
+    b.innerHTML = '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;text-align:left;font-size:12.5px;line-height:1.45">'
+      + '<b>⚠️ Aplikasi gagal dimuat.</b><br>' + list.map(function(m){ return '• ' + m.replace(/</g,'&lt;'); }).join('<br>')
+      + '<br><span style="color:#64748b">Screenshot pesan ini bila perlu bantuan.</span></div>';
+  }
+  window.addEventListener('error', function(e){
+    var t = e.target;
+    if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')){
+      var f = (t.src || t.href || '').split('/').pop();
+      __errs.push('File tidak bisa dimuat: ' + f + (/^(config|schema|core|ui|admin)\.js$/.test(f) ? ' — pastikan file ini ada di GitHub dengan nama persis sama (huruf kecil semua).' : ' — periksa koneksi internet.'));
+    } else {
+      var src = e.filename ? e.filename.split('/').pop() : '';
+      __errs.push((e.message || 'Kesalahan') + (src ? ' (file ' + src + ', baris ' + e.lineno + ')' : '') + (src === 'config.js' ? ' — ada salah ketik di config.js (tanda kutip/koma).' : ''));
+    }
+    __showErr();
+  }, true);
+  document.addEventListener('submit', function(e){ if (!window.__appReady){ e.preventDefault(); if (!__errs.length) __errs.push('Program aplikasi belum termuat. Muat ulang halaman (Ctrl + F5).'); __showErr(); } }, true);
+</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
 <script src="https://unpkg.com/leaflet-simple-map-screenshoter@0.5.0/dist/leaflet-simple-map-screenshoter.js"></script>
@@ -204,5 +228,11 @@
 <script src="core.js"></script>
 <script src="ui.js"></script>
 <script src="admin.js"></script>
+<script src="osm.js"></script>
+<script>
+  if (!window.APP_CONFIG && !__errs.some(function(m){ return /config/.test(m); }))
+    __errs.push('config.js tidak terbaca. Periksa nama file (harus config.js) dan isinya.');
+  __showErr();
+</script>
 </body>
 </html>

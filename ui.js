@@ -95,6 +95,7 @@ function popupHtml(id){
 
   const fotos = PUBLIC_MODE ? [] : getFotos(f);
   const gal = fotos.length ? `<div class="gallery">${fotos.map(ft => `<figure><img data-foto="${esc(ft.p)}" data-cap="${esc(tglID(ft.t, false))}" alt="…" onclick="App.lightbox(this)"><figcaption>${esc(tglID(ft.t, false))}</figcaption></figure>`).join('')}</div>` : '';
+  const osmSrc = f.props.osm_id ? `<div class="meta">Sumber awal: <a href="https://www.openstreetmap.org/${esc(f.props.osm_id)}" target="_blank" rel="noopener">OpenStreetMap</a></div>` : '';
   const meta = f.updated_at && !PUBLIC_MODE ? `<div class="meta">Diperbarui ${tglID(f.updated_at)}${f.updated_by ? ' oleh ' + esc(f.updated_by) : ''}</div>` : '';
   const pend = f._pending ? `<div class="pending-note">⏳ Belum terkirim ke server — akan dikirim otomatis saat ada sinyal.</div>` : '';
   let acts = '';
@@ -102,7 +103,7 @@ function popupHtml(id){
   if (USER && !PUBLIC_MODE && !String(id).startsWith('tmp')) acts += `<button onclick="App.history('${id}')">🕘 Riwayat</button>`;
   if (isAdmin()) acts += `<button class="del" onclick="App.remove('${id}')">🗑️ Hapus</button>`;
   return `<div class="pp"><div class="pp-type">${S.icon} ${S.label}</div><h4>${esc(displayName(f))}</h4>
-    <table>${rows}</table>${gal}${pend}${meta}${acts ? `<div class="pp-actions">${acts}</div>` : ''}</div>`;
+    <table>${rows}</table>${gal}${pend}${meta}${osmSrc}${acts ? `<div class="pp-actions">${acts}</div>` : ''}</div>`;
 }
 map.on('popupopen', e => fillFotos(e.popup.getElement()));
 
@@ -559,6 +560,8 @@ async function submitForm(form){
   const {layer, id, geometry} = formCtx, S = SCHEMA[layer], fd = new FormData(form);
   const old = id ? features.find(x => x.id === id) : null;
   const props = {}, priv = {};
+  // pertahankan atribut tambahan yang bukan isian form (mis. osm_id sumber OpenStreetMap)
+  if (old) Object.keys(old.props).forEach(k => { if (!S.fields.some(f => f.k === k) && !k.endsWith('_mask') && k !== 'fotos') props[k] = old.props[k]; });
   for (const field of S.fields){
     if (field.t === 'photos'){ props.fotos = formCtx.fotos.map(x => ({p:x.p, t:x.t})); continue; }
     if (field.t === 'multi'){ props[field.k] = fd.getAll(field.k); continue; }

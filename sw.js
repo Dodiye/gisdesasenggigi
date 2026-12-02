@@ -3,8 +3,8 @@
    - Library (unpkg): cache dulu.
    - Potongan peta dasar: cache dulu, disimpan maksimal ±6000 potongan.
    - Data Supabase TIDAK di-cache di sini (ditangani aplikasi). */
-const APP_CACHE = 'webgis-app-v2', LIB_CACHE = 'webgis-lib-v2', TILE_CACHE = 'webgis-tiles-v1';
-const APP_FILES = ['./', './index.html', './style.css', './config.js', './schema.js', './core.js', './ui.js', './admin.js'];
+const APP_CACHE = 'webgis-app-v3', LIB_CACHE = 'webgis-lib-v2', TILE_CACHE = 'webgis-tiles-v1';
+const APP_FILES = ['./', './index.html', './style.css', './config.js', './schema.js', './core.js', './ui.js', './admin.js', './osm.js'];
 const MAX_TILES = 6000;
 
 self.addEventListener('install', e => {

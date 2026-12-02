@@ -30,6 +30,20 @@ const groups = {}; LAYERS.forEach(l => groups[l] = L.featureGroup().addTo(map));
 const visible = {}; LAYERS.forEach(l => visible[l] = true);
 let featureLayers = {};
 let showLabels = false;
+const TOUCH = L.Browser.mobile || ('ontouchstart' in window);
+// Garis & area digambar di canvas dengan area sentuh lebar (lebih mudah diketuk di HP, lebih ringan untuk ratusan jalan)
+const featRenderer = L.canvas({padding:0.5, tolerance: TOUCH ? 14 : 6});
+const svgRenderer = L.svg();
+const LABEL_MIN_ZOOM = 16;
+const labelsActive = () => showLabels && map.getZoom() >= LABEL_MIN_ZOOM;
+let lastLabelState = false;
+map.on('zoomend', () => { if (labelsActive() !== lastLabelState) render(); });
+
+/* Urutan layer (bisa diatur pengguna): indeks 0 = paling depan */
+const ORDER_KEY = 'webgis_layer_order';
+const DEFAULT_ORDER = Object.keys(DRAW_ORDER).sort((a,b) => DRAW_ORDER[b]-DRAW_ORDER[a]);
+let layerOrder = (() => { try { const o = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null'); if (Array.isArray(o) && o.length === LAYERS.length && LAYERS.every(l => o.includes(l))) return o; } catch(e){} return [...DEFAULT_ORDER]; })();
+const layerRank = l => layerOrder.length - layerOrder.indexOf(l);   // makin besar = makin depan
 let heatLayer = null;
 
 /* ---------- Ikon & gaya ---------- */
@@ -50,6 +64,9 @@ function iconFor(f){
 function placeholderIcon(layer){ return iconFor({layer, props:{}, _pending:false}); }
 function riverWeight(lebar){ const w = Number(lebar)||0; return w >= 10 ? 7 : w >= 4 ? 5 : 3; }
 function pathStyle(f){
+  const s = pathStyleBase(f); if (s) s.renderer = featRenderer; return s;
+}
+function pathStyleBase(f){
   const p = f.props, op = f._pending ? .55 : .9;
   switch (f.layer){
     case 'jalan': return {color:KOND[p.kondisi]||GREY, weight:6, opacity:op, lineCap:'round', lineJoin:'round'};
@@ -61,11 +78,11 @@ function pathStyle(f){
 }
 function makeLayer(f){
   const g = f.geometry; let lyr;
-  if (g.type === 'Point') lyr = L.marker([g.coordinates[1], g.coordinates[0]], {icon:iconFor(f)});
+  if (g.type === 'Point') lyr = L.marker([g.coordinates[1], g.coordinates[0]], {icon:iconFor(f), zIndexOffset: layerRank(f.layer) * 1000});
   else if (g.type === 'LineString') lyr = L.polyline(g.coordinates.map(c => [c[1], c[0]]), pathStyle(f));
   else lyr = L.polygon(g.coordinates.map(r => r.map(c => [c[1], c[0]])), pathStyle(f));
   const name = esc(displayName(f));
-  if (showLabels && f.layer !== 'rumah') lyr.bindTooltip(name, {permanent:true, direction: g.type === 'Point' ? 'top' : 'center', offset: g.type === 'Point' ? [0,-14] : [0,0], className:'map-label'});
+  if (lastLabelState && f.layer !== 'rumah') lyr.bindTooltip(name, {permanent:true, direction: g.type === 'Point' ? 'top' : 'center', offset: g.type === 'Point' ? [0,-14] : [0,0], className:'map-label'});
   else lyr.bindTooltip(name, g.type === 'Point' ? {direction:'top', offset:[0,-16]} : {sticky:true});
   return lyr;
 }
@@ -124,14 +141,14 @@ let pendingRender = false;
 function render(){
   LAYERS.forEach(l => groups[l].clearLayers());
   featureLayers = {};
-  [...features].sort((a,b) => (DRAW_ORDER[a.layer]-DRAW_ORDER[b.layer]) || ((TINGKAT_ORDER[a.props.tingkat]??0) - (TINGKAT_ORDER[b.props.tingkat]??0))).forEach(f => {
+  lastLabelState = labelsActive();
+  [...features].sort((a,b) => (layerRank(a.layer)-layerRank(b.layer)) || ((TINGKAT_ORDER[a.props.tingkat]??0) - (TINGKAT_ORDER[b.props.tingkat]??0))).forEach(f => {
     if (!SCHEMA[f.layer] || !passFilter(f)) return;
     const lyr = makeLayer(f);
     lyr.bindPopup(() => popupHtml(f.id), {maxWidth:320, minWidth:240});
     groups[f.layer].addLayer(lyr);
     featureLayers[f.id] = lyr;
   });
-  groups.rawan.bringToBack(); groups.batas.bringToBack();
   updateHeat(); updateCounts(); renderTable(); renderStats(); doSearch();
 }
 const TINGKAT_ORDER = {Desa:0, Dusun:1, RW:2, RT:3};
@@ -186,6 +203,20 @@ function renderLegend(){
 
 /* ---------- Sidebar ---------- */
 function setSidebar(open){ $('#app').classList.toggle('collapsed', !open); setTimeout(() => map.invalidateSize(), 300); }
+const closeIfMobile = () => { if (isMobile()) setSidebar(false); };
+$('#sideBackdrop').onclick = () => setSidebar(false);
+$('#btnSeeMap').onclick = () => setSidebar(false);
+(() => { // geser panel ke kiri untuk menutup
+  let x0 = null, y0 = null;
+  const sb = $('#sidebar');
+  sb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  sb.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (dx < -70 && Math.abs(dy) < 60 && isMobile()) setSidebar(false);
+    x0 = null;
+  }, {passive:true});
+})();
 $('#btnToggle').onclick = () => setSidebar($('#app').classList.contains('collapsed'));
 if (isMobile()) setSidebar(false);
 $$('.tabs button').forEach(b => b.onclick = () => {
@@ -206,6 +237,8 @@ function buildSidebar(){
     return `<div class="grp-title">${g.label}</div>` + ls.map(l => `<label class="layer-row"><input type="checkbox" id="vis-${l}" ${visible[l] ? 'checked' : ''}> <span>${SCHEMA[l].icon}</span><span class="nm">${SCHEMA[l].label}</span><span class="badge" id="cnt-${l}">0</span></label>`).join('');
   }).join('');
   availLayers().forEach(l => $(`#vis-${l}`).onchange = e => setLayerVisible(l, e.target.checked));
+  $('#layerList').insertAdjacentHTML('beforeend', `<button class="btn outline sm" id="btnOrder" style="margin-top:6px">↕️ Atur urutan layer (depan/belakang)</button>`);
+  $('#btnOrder').onclick = openLayerOrder;
   // filter
   $('#filterBox').innerHTML = GROUPS.map(g => {
     const ls = g.layers.filter(l => availLayers().includes(l) && Object.keys(filterState[l]).length); if (!ls.length) return '';
@@ -228,11 +261,12 @@ function setLayerVisible(l, on){
   visible[l] = on;
   const cb = $(`#vis-${l}`); if (cb) cb.checked = on;
   on ? map.addLayer(groups[l]) : map.removeLayer(groups[l]);
-  renderLegend();
+  if (on) renderSoon(); else renderLegend();
 }
+const renderSoon = debounce(() => render(), 60);
 function updateCounts(){ availLayers().forEach(l => { const el = $(`#cnt-${l}`); if (el) el.textContent = features.filter(f => f.layer === l).length; }); renderLegend(); }
 
-$('#tgLabels').onchange = e => { showLabels = e.target.checked; render(); };
+$('#tgLabels').onchange = e => { showLabels = e.target.checked; render(); if (showLabels && map.getZoom() < LABEL_MIN_ZOOM) toast(`Label nama tampil saat peta diperbesar (zoom ${LABEL_MIN_ZOOM} ke atas)`); };
 $('#tgHeat').onchange = () => updateHeat();
 
 function setFilter(l, k, v){ filterState[l][k] = v; }
@@ -247,10 +281,38 @@ $$('[data-quick]').forEach(b => b.onclick = () => {
   else if (q === 'bantuan'){ only(['rumah','batas']); quickFlag = 'bantuan'; }
   else if (q === 'rentan'){ only(['rumah','rawan','evakuasi','titik_kumpul','batas']); quickFlag = 'rentan'; }
   else if (q === 'bencana') only(['rawan','evakuasi','titik_kumpul','batas','fasilitas']);
-  buildSidebar(); render();
+  buildSidebar(); render(); closeIfMobile();
   if (q !== 'reset'){ const vis = Object.values(featureLayers).filter(x => map.hasLayer(x)); if (vis.length) map.fitBounds(L.featureGroup(vis).getBounds(), {padding:[50,50], maxZoom:18}); }
   toast(q === 'reset' ? 'Semua data ditampilkan' : 'Filter diterapkan');
 });
+
+/* ---------- Urutan layer ---------- */
+function openLayerOrder(){
+  const draw = () => {
+    const list = layerOrder.filter(l => availLayers().includes(l));
+    $('#orderList').innerHTML = list.map((l, i) => `<div class="list-row">
+      <span class="badge">${i+1}</span><span>${SCHEMA[l].icon}</span>
+      <div class="grow"><b>${SCHEMA[l].label}</b><small>${SCHEMA[l].geom === 'Point' ? 'Ikon/titik' : SCHEMA[l].geom === 'Line' ? 'Garis' : 'Area'}</small></div>
+      <button type="button" class="btn outline sm" data-up="${l}" ${i === 0 ? 'disabled' : ''} title="Ke depan">▲</button>
+      <button type="button" class="btn outline sm" data-down="${l}" ${i === list.length-1 ? 'disabled' : ''} title="Ke belakang">▼</button></div>`).join('');
+    const move = (l, d) => { const i = layerOrder.indexOf(l), j = i + d;
+      // lompati layer yang tidak tersedia (mode publik)
+      let k = j; while (k >= 0 && k < layerOrder.length && !availLayers().includes(layerOrder[k])) k += d;
+      if (k < 0 || k >= layerOrder.length) return;
+      [layerOrder[i], layerOrder[k]] = [layerOrder[k], layerOrder[i]];
+      try { localStorage.setItem(ORDER_KEY, JSON.stringify(layerOrder)); } catch(e){}
+      draw(); render(); };
+    $$('[data-up]').forEach(b => b.onclick = () => move(b.dataset.up, -1));
+    $$('[data-down]').forEach(b => b.onclick = () => move(b.dataset.down, +1));
+  };
+  openModal('Urutan Layer', `<div class="modal-body">
+    <p class="muted" style="margin-top:0">Nomor 1 tampil <b>paling depan</b>. Tekan ▲ untuk memindahkan ke depan, ▼ ke belakang. Pengaturan tersimpan di perangkat ini.</p>
+    <div id="orderList"></div>
+    <p class="muted">Catatan: ikon/titik (rumah, jembatan, fasilitas, dll.) selalu tampil di atas garis dan area. Urutan di sini mengatur garis vs area, dan ikon vs ikon.</p>
+  </div><div class="modal-foot"><button type="button" class="btn outline" id="orderReset">Kembalikan bawaan</button><button type="button" class="btn" onclick="closeModal()">Selesai</button></div>`);
+  $('#orderReset').onclick = () => { layerOrder = [...DEFAULT_ORDER]; try { localStorage.removeItem(ORDER_KEY); } catch(e){} draw(); render(); };
+  draw();
+}
 
 /* ---------- Pencarian ---------- */
 function doSearch(){
@@ -393,26 +455,42 @@ $('#drawOk').onclick = () => {
   } catch(e){ toast('Klik titik pertama/terakhir sekali lagi untuk selesai'); }
 };
 $('#drawCancel').onclick = () => { cancelAll(); toast('Dibatalkan'); };
+let editLayer = null;
 function cancelAll(){
   map.pm.disableDraw();
   if (track) stopTrack();
-  if (editGeomId){ const l = featureLayers[editGeomId]; if (l && l.pm) l.pm.disable(); editGeomId = null; pendingRender = false; render(); }
+  if (editGeomId){ endEditLayer(); editGeomId = null; pendingRender = false; render(); }
   hideBar();
+}
+function endEditLayer(){
+  if (!editLayer) return;
+  try { editLayer.pm.disable(); } catch(e){}
+  if (editLayer._tmpEdit) map.removeLayer(editLayer);
+  editLayer = null;
 }
 function editGeom(id){
   if (!canEdit()) return;
   cancelAll(); map.closePopup();
   const lyr = featureLayers[id]; if (!lyr) return;
-  editGeomId = id;
-  lyr.pm.enable({allowSelfIntersection:true, draggable:true});
-  if (lyr.dragging) lyr.dragging.enable();
   const f = features.find(x => x.id === id);
+  editGeomId = id;
+  if (f.geometry.type === 'Point') editLayer = lyr;
+  else {
+    const opt = {...pathStyleBase(f), renderer:svgRenderer};
+    editLayer = (f.geometry.type === 'Polygon' ? L.polygon : L.polyline)(lyr.getLatLngs(), opt);
+    editLayer._tmpEdit = true;
+    groups[f.layer].removeLayer(lyr);
+    editLayer.addTo(map);
+  }
+  editLayer.pm.enable({allowSelfIntersection:true, draggable:true});
+  if (editLayer.dragging) editLayer.dragging.enable();
+  if (isMobile()) setSidebar(false);
   showBar(f.geometry.type === 'Point' ? 'Geser ikon ke lokasi baru' : 'Geser titik-titik sudut/garis (klik kanan titik untuk menghapus)', 'edit');
 }
 function saveGeomEdit(){
-  const id = editGeomId, lyr = featureLayers[id];
-  const geom = lyr ? lyr.toGeoJSON().geometry : null;
-  if (lyr) lyr.pm.disable();
+  const id = editGeomId;
+  const geom = editLayer ? editLayer.toGeoJSON().geometry : null;
+  endEditLayer();
   editGeomId = null; pendingRender = false; hideBar();
   const f = features.find(x => x.id === id);
   if (geom && f){ mutate({t:'update', id, patch:{geometry:geom}}); toast(navigator.onLine ? 'Posisi disimpan' : 'Posisi disimpan di perangkat — dikirim saat ada sinyal'); }

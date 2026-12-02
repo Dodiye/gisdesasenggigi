@@ -3,197 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0f766e">
 <title>WebGIS Desa Senggigi</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
-<style>
-:root{--primary:#0f766e;--primary-d:#115e59;--soft:#f0fdfa;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--danger:#dc2626;--side:350px}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);font-size:14px;background:#f8fafc}
-button,input,select,textarea{font-family:inherit;font-size:14px}
-.hidden{display:none!important}
-
-/* Topbar */
-#topbar{height:56px;background:var(--primary);color:#fff;display:flex;align-items:center;gap:12px;padding:0 12px;box-shadow:0 2px 6px rgba(0,0,0,.15);position:relative;z-index:1002}
-.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.brand .logo{font-size:26px}
-.brand h1{font-size:16px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand small{opacity:.85;font-size:12px;display:block}
-.icon-btn{background:rgba(255,255,255,.15);border:0;color:#fff;width:40px;height:40px;border-radius:8px;font-size:20px;cursor:pointer;flex-shrink:0}
-.icon-btn:hover{background:rgba(255,255,255,.25)}
-.top-btn{background:#fff;color:var(--primary);border:0;border-radius:8px;padding:9px 12px;font-weight:600;cursor:pointer;white-space:nowrap}
-
-/* Layout */
-#app{position:absolute;top:56px;bottom:0;left:0;right:0;display:flex}
-#sidebar{width:var(--side);flex-shrink:0;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;transition:margin .25s,transform .25s;z-index:1001}
-#app.collapsed #sidebar{margin-left:calc(-1 * var(--side))}
-#map{flex:1;height:100%}
-
-/* Tabs */
-.tabs{display:flex;border-bottom:1px solid var(--line);flex-shrink:0}
-.tabs button{flex:1;padding:13px 4px;border:0;background:none;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:3px solid transparent}
-.tabs button.active{color:var(--primary);border-bottom-color:var(--primary)}
-.tab{display:none;overflow-y:auto;padding:14px;flex:1}
-.tab.active{display:block}
-h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:20px 0 8px}
-.tab > h3:first-child{margin-top:2px}
-
-/* Buttons */
-.add-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.add-btn{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-weight:600;text-align:left;color:var(--text)}
-.add-btn:hover{border-color:var(--primary);background:var(--soft)}
-.add-grid .add-btn:last-child:nth-child(odd){grid-column:span 2}
-.add-btn .ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:17px;flex-shrink:0}
-.add-btn small{display:block;font-weight:400;color:var(--muted);font-size:11px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:8px;border:1px solid var(--primary);background:var(--primary);color:#fff;font-weight:600;cursor:pointer}
-.btn:hover{background:var(--primary-d)}
-.btn.outline{background:#fff;color:var(--primary)}
-.btn.outline:hover{background:var(--soft)}
-.btn.danger{background:#fff;color:var(--danger);border-color:#fecaca}
-.btn.danger:hover{background:#fef2f2}
-.btn.full{width:100%;margin-top:8px}
-.btn.sm{padding:6px 10px;font-size:13px}
-
-/* Inputs */
-.input{width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--text)}
-.input:focus{outline:2px solid #99f6e4;border-color:var(--primary)}
-
-/* Layer list */
-.layer-row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:8px;cursor:pointer}
-.layer-row:hover{background:#f8fafc}
-.layer-row input{width:17px;height:17px;accent-color:var(--primary)}
-.layer-row .nm{flex:1;font-weight:600}
-.badge{background:#f1f5f9;color:var(--muted);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
-
-/* Filters */
-.fg{margin-bottom:10px}
-.fg-title{font-weight:600;font-size:13px;margin-bottom:5px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 7px;cursor:pointer;font-size:13px;user-select:none}
-.chip input{accent-color:var(--primary);margin:0}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-
-/* Search */
-#searchResults{margin-top:6px;max-height:220px;overflow:auto}
-.sr{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;cursor:pointer;border-bottom:1px solid #f1f5f9}
-.sr:hover{background:var(--soft)}
-.sr small{color:var(--muted);display:block}
-
-/* Table */
-.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:calc(100vh - 230px)}
-table.dt{width:100%;border-collapse:collapse;font-size:13px}
-table.dt th{position:sticky;top:0;background:#f1f5f9;text-align:left;padding:8px;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--line)}
-table.dt th:hover{background:#e2e8f0}
-table.dt td{padding:7px 8px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
-table.dt tbody tr{cursor:pointer}
-table.dt tbody tr:hover{background:var(--soft)}
-.muted{color:var(--muted);font-size:12px}
-
-/* Stats */
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.card{border:1px solid var(--line);border-radius:10px;padding:10px}
-.card .v{font-size:20px;font-weight:700}
-.card .l{font-size:12px;color:var(--muted)}
-.bar-row{margin:6px 0}
-.bar-row .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
-.bar{height:8px;background:#f1f5f9;border-radius:99px;overflow:hidden}
-.bar span{display:block;height:100%;border-radius:99px}
-.stat-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
-.stat-box h4{margin:0 0 6px;font-size:14px}
-
-/* Map icons */
-.pin{background:none;border:none}
-.pin-shape{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35);display:grid;place-items:center}
-.pin-shape > span{transform:rotate(45deg);display:grid;place-items:center}
-.sq-shape{width:28px;height:28px;border-radius:7px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35);display:grid;place-items:center}
-
-/* Popup */
-.leaflet-popup-content{margin:12px 14px}
-.pp-type{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.pp h4{margin:2px 0 8px;font-size:15px}
-.pp table{border-collapse:collapse;width:100%;font-size:12.5px}
-.pp td{padding:3px 0;vertical-align:top;border-bottom:1px solid #f1f5f9}
-.pp td:first-child{color:var(--muted);padding-right:10px;white-space:nowrap}
-.pp img{width:100%;border-radius:8px;margin-top:8px;max-height:170px;object-fit:cover}
-.pp-actions{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
-.pp-actions button{flex:1;padding:6px 4px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:12px;font-weight:600}
-.pp-actions button:hover{background:#f8fafc}
-.pp-actions .del{color:var(--danger);border-color:#fecaca}
-
-/* Legend */
-.legend{background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.2);padding:8px 12px;font-size:12px;line-height:1.5;max-width:200px}
-.legend .lh{font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
-.legend .ls{font-weight:600;margin-top:6px;color:var(--muted);font-size:11px;text-transform:uppercase}
-.legend .li{display:flex;align-items:center;gap:7px}
-.legend .ln{width:22px;height:0;border-top:4px solid}
-.legend.closed .lb{display:none}
-
-/* Draw bar */
-#drawBar{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:1003;background:#0f172a;color:#fff;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:94vw;flex-wrap:wrap;justify-content:center}
-#drawBar .msg{font-size:13px}
-#drawBar button{border:0;border-radius:7px;padding:7px 12px;font-weight:600;cursor:pointer}
-#drawBar .ok{background:#14b8a6;color:#fff}
-#drawBar .no{background:#334155;color:#fff}
-
-/* Modal */
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:2000;display:flex;align-items:center;justify-content:center;padding:12px}
-.modal-box{background:#fff;border-radius:14px;width:100%;max-width:480px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3)}
-.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
-.modal-head h2{margin:0;font-size:16px}
-.modal-head button{border:0;background:none;font-size:24px;cursor:pointer;color:var(--muted);line-height:1}
-.modal-body{padding:14px 16px;overflow-y:auto}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
-.form-grid .f{grid-column:span 2}
-.form-grid .f.half{grid-column:span 1}
-.form-grid label{display:block;font-size:12.5px;font-weight:600;margin-bottom:4px}
-.form-grid .req{color:var(--danger)}
-.info-box{background:var(--soft);border:1px solid #99f6e4;color:var(--primary-d);border-radius:8px;padding:8px 10px;font-size:13px;grid-column:span 2}
-.photo-prev{width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-top:6px}
-.modal-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line)}
-.choice{display:grid;gap:8px}
-
-/* Toast */
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;z-index:3000;opacity:0;transition:.25s;pointer-events:none;font-size:13px;max-width:90vw;text-align:center}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-#printHeader{display:none}
-
-/* Login & status online */
-#loginScreen{position:fixed;inset:0;z-index:5000;background:linear-gradient(135deg,#0f766e,#134e4a);display:flex;align-items:center;justify-content:center;padding:16px}
-.login-box{background:#fff;border-radius:16px;padding:26px 24px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
-.login-box h2{margin:6px 0 2px;font-size:20px}
-.login-box p{margin:0 0 16px;color:var(--muted);font-size:13px}
-.login-box label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 4px}
-.login-err{color:var(--danger);font-size:13px;margin-top:10px;min-height:18px}
-.setup-box{max-width:560px;line-height:1.55}
-.setup-box code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:12.5px}
-#loading{position:fixed;inset:0;z-index:4000;background:rgba(255,255,255,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:600;color:var(--primary)}
-.spin{width:36px;height:36px;border:4px solid #ccfbf1;border-top-color:var(--primary);border-radius:50%;animation:sp 1s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.user-chip{display:flex;align-items:center;gap:8px;color:#fff;font-size:12.5px;white-space:nowrap}
-.user-chip .em{max-width:180px;overflow:hidden;text-overflow:ellipsis}
-.sync{width:10px;height:10px;border-radius:50%;background:#fbbf24;flex-shrink:0;box-shadow:0 0 0 2px rgba(255,255,255,.4)}
-.sync.on{background:#4ade80}.sync.off{background:#f87171}
-.top-btn.ghost{background:rgba(255,255,255,.15);color:#fff}
-.pp .meta{font-size:11px;color:var(--muted);margin-top:6px}
-@media (max-width:768px){ .user-chip .em{display:none} }
-
-@media (max-width:768px){
-  #sidebar{position:absolute;top:0;bottom:0;left:0;width:90%;max-width:370px;box-shadow:4px 0 20px rgba(0,0,0,.2)}
-  #app.collapsed #sidebar{margin-left:0;transform:translateX(-105%)}
-  .brand small{display:none}
-  .top-btn .t{display:none}
-  .legend{max-width:170px}
-}
-@media print{
-  #topbar,#sidebar,#drawBar,#toast,.leaflet-control-zoom,.leaflet-control-layers{display:none!important}
-  #app{position:static}
-  #map{position:fixed;top:40px;left:0;right:0;bottom:0}
-  #printHeader{display:block;position:fixed;top:0;left:0;right:0;height:40px;font:600 16px sans-serif;padding:8px 4px}
-  .legend.closed .lb{display:block}
-}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -201,19 +15,22 @@ table.dt tbody tr:hover{background:var(--soft)}
   <button id="btnToggle" class="icon-btn" title="Tampilkan/sembunyikan panel">☰</button>
   <div class="brand">
     <span class="logo">🗺️</span>
-    <div style="min-width:0"><h1>WebGIS Desa Senggigi</h1><small>Pemetaan Infrastruktur &amp; Rumah Warga</small></div>
+    <div style="min-width:0"><h1 id="appTitle">WebGIS Desa</h1><small id="appSub">Pemetaan Infrastruktur, Warga &amp; Kebencanaan</small></div>
   </div>
-  <div class="user-chip" title="Status sinkronisasi">
-    <span class="sync" id="syncDot"></span><span class="em" id="userEmail"></span>
+  <span id="queueBadge" class="queue-badge hidden" title="Perubahan yang belum terkirim ke server"></span>
+  <div class="user-chip" id="userChip">
+    <span class="sync" id="syncDot"></span>
+    <span class="em"><span id="userEmail"></span><span class="role-badge" id="roleBadge"></span></span>
   </div>
   <button id="btnLocate" class="top-btn" title="Tampilkan lokasi saya">📍 <span class="t">Lokasi Saya</span></button>
   <button id="btnLogout" class="top-btn ghost" title="Keluar">⎋ <span class="t">Keluar</span></button>
+  <button id="btnLoginPublic" class="top-btn ghost hidden" title="Masuk sebagai petugas">🔐 <span class="t">Masuk</span></button>
 </header>
 
 <div id="loginScreen">
   <div class="login-box" id="loginBox">
     <div style="font-size:34px">🗺️</div>
-    <h2>WebGIS Desa Senggigi</h2>
+    <h2 id="loginTitle">WebGIS Desa</h2>
     <p>Masuk dengan akun petugas untuk mengakses data.</p>
     <form id="loginForm">
       <label>Email</label><input class="input" type="email" id="loginEmail" required autocomplete="username">
@@ -221,12 +38,32 @@ table.dt tbody tr:hover{background:var(--soft)}
       <button class="btn full" type="submit" id="loginBtn" style="margin-top:16px">Masuk</button>
       <div class="login-err" id="loginErr"></div>
     </form>
-    <p class="muted" style="margin:6px 0 0">Belum punya akun? Hubungi admin desa.</p>
+    <div class="or"><span>atau</span></div>
+    <button class="btn outline full" id="btnPublic" type="button">👁️ Lihat Peta Publik (tanpa login)</button>
+    <p class="muted" style="margin:10px 0 0">Peta publik menampilkan infrastruktur, fasilitas, wisata &amp; kebencanaan — tanpa data pribadi warga. Belum punya akun petugas? Hubungi admin desa.</p>
   </div>
 </div>
-<div id="loading" class="hidden"><div class="spin"></div><span id="loadingText">Memuat data…</span></div>
+<div id="loading" class="hidden"><div class="spin"></div><span id="loadingText">Memuat…</span></div>
 
-<div id="printHeader">Peta Desa Senggigi — dicetak <span id="printDate"></span></div>
+<!-- Lembar cetak peta resmi -->
+<div id="printSheet" class="hidden">
+  <div class="ps-toolbar">
+    <b>Pratinjau Cetak</b>
+    <span class="muted">Geser/zoom peta di dalam kertas sampai pas, lalu tekan Cetak (pilih "Simpan sebagai PDF" untuk file PDF).</span>
+    <button class="btn" id="psPrint">🖨️ Cetak</button>
+    <button class="btn outline" id="psClose">Tutup</button>
+  </div>
+  <div class="ps-page" id="psPage">
+    <div class="ps-head">
+      <div class="ps-logo">🗺️</div>
+      <div><div class="ps-title" id="psTitle"></div><div class="ps-sub" id="psSub"></div></div>
+    </div>
+    <div class="ps-map" id="psMapSlot"></div>
+    <div class="ps-foot">
+      <div id="psSource"></div><div id="psMeta"></div>
+    </div>
+  </div>
+</div>
 
 <div id="app">
   <aside id="sidebar">
@@ -234,27 +71,41 @@ table.dt tbody tr:hover{background:var(--soft)}
       <button data-tab="peta" class="active">Peta</button>
       <button data-tab="data">Data</button>
       <button data-tab="statistik">Statistik</button>
-      <button data-tab="alat">Ekspor</button>
+      <button data-tab="laporan">Laporan</button>
+      <button data-tab="admin" data-perm="admin">Admin</button>
     </nav>
 
     <!-- TAB PETA -->
     <section id="tab-peta" class="tab active">
-      <h3>Tambah Data</h3>
-      <div class="add-grid" id="addGrid"></div>
-      <button id="btnMarkHere" class="btn outline full">📍 Tandai di Lokasi Saya (GPS)</button>
+      <div data-perm="edit">
+        <h3>Tambah Data</h3>
+        <div id="addGroups"></div>
+        <div class="btn-row">
+          <button id="btnMarkHere" class="btn outline">📍 Tandai di Lokasi Saya</button>
+          <button id="btnTrack" class="btn outline">🛰️ Rekam Jalur GPS</button>
+        </div>
+      </div>
+      <div class="ro-note" data-perm="readonly">👁️ Anda masuk dengan akses <b>lihat saja</b>.</div>
 
       <h3>Cari Data</h3>
-      <input id="searchInput" class="input" placeholder="Cari nama jalan, kepala keluarga, sungai…">
+      <input id="searchInput" class="input" placeholder="Cari nama jalan, kepala keluarga, fasilitas…">
       <div id="searchResults"></div>
 
       <h3>Layer</h3>
       <div id="layerList"></div>
+      <div class="toggles">
+        <label class="chip"><input type="checkbox" id="tgLabels"> 🏷️ Label nama</label>
+        <label class="chip" data-perm="private"><input type="checkbox" id="tgHeat"> 🔥 Kepadatan rumah tidak layak huni</label>
+      </div>
 
       <h3>Filter</h3>
       <div class="quick">
-        <button class="btn outline sm" data-quick="jalanRusak">Hanya jalan rusak</button>
-        <button class="btn outline sm" data-quick="rtlh">Hanya rumah tidak layak huni</button>
-        <button class="btn outline sm" data-quick="reset">Tampilkan semua</button>
+        <button class="btn outline sm" data-quick="jalanRusak">Jalan &amp; jembatan rusak</button>
+        <button class="btn outline sm" data-quick="rtlh" data-perm="private">Rumah tidak layak huni</button>
+        <button class="btn outline sm" data-quick="bantuan" data-perm="private">Penerima bantuan</button>
+        <button class="btn outline sm" data-quick="rentan" data-perm="private">Warga rentan</button>
+        <button class="btn outline sm" data-quick="bencana">Kebencanaan</button>
+        <button class="btn sm" data-quick="reset">Tampilkan semua</button>
       </div>
       <div id="filterBox"></div>
     </section>
@@ -269,40 +120,57 @@ table.dt tbody tr:hover{background:var(--soft)}
     </section>
 
     <!-- TAB STATISTIK -->
-    <section id="tab-statistik" class="tab">
-      <div id="statsBox"></div>
-    </section>
+    <section id="tab-statistik" class="tab"><div id="statsBox"></div></section>
 
-    <!-- TAB EKSPOR -->
-    <section id="tab-alat" class="tab">
+    <!-- TAB LAPORAN -->
+    <section id="tab-laporan" class="tab">
+      <h3>Cetak &amp; Laporan</h3>
+      <button class="btn full" id="btnPrintOfficial">🗺️ Cetak Peta Resmi (judul, legenda, skala, arah utara)</button>
+      <button class="btn outline full" id="btnReport">📑 Laporan per Wilayah (PDF)</button>
+      <button class="btn outline full" id="btnShot">🖼️ Simpan Tampilan Peta (PNG)</button>
+
       <h3>Ekspor Data</h3>
       <label class="muted">Layer yang diekspor</label>
       <select id="exportLayer" class="input" style="margin:4px 0 8px"></select>
-      <label class="chip" style="margin-bottom:8px"><input type="checkbox" id="exportFoto"> Sertakan link foto (berlaku 7 hari)</label>
-      <button class="btn full" id="btnExportGeo">⬇️ Ekspor GeoJSON (untuk QGIS)</button>
-      <button class="btn outline full" id="btnExportXlsx">📊 Ekspor Excel (.xlsx)</button>
-      <button class="btn outline full" id="btnExportCsv">📄 Ekspor CSV</button>
+      <label class="chip" style="margin-bottom:8px" data-perm="private"><input type="checkbox" id="exportFoto"> Sertakan link foto (berlaku 7 hari)</label>
+      <button class="btn outline full" id="btnExportGeo">⬇️ GeoJSON (untuk QGIS)</button>
+      <button class="btn outline full" id="btnExportXlsx">📊 Excel (.xlsx)</button>
+      <button class="btn outline full" id="btnExportCsv">📄 CSV</button>
+      <p class="muted" id="exportNote"></p>
 
-      <h3>Impor Data</h3>
-      <label class="muted">Impor sebagai</label>
-      <select id="importAs" class="input" style="margin:4px 0 8px">
-        <option value="auto">Otomatis (deteksi dari isi file)</option>
-        <option value="jalan">Jalan</option><option value="jembatan">Jembatan</option>
-        <option value="sungai">Sungai</option><option value="rumah">Rumah Warga</option>
-        <option value="batas">Batas Wilayah</option>
-      </select>
-      <input type="file" id="importFile" accept=".geojson,.json" class="input">
-      <p class="muted">Data dari file akan <b>ditambahkan</b> ke data yang sudah ada.</p>
+      <div data-perm="edit">
+        <h3>Impor Data</h3>
+        <label class="muted">Impor sebagai</label>
+        <select id="importAs" class="input" style="margin:4px 0 8px"></select>
+        <input type="file" id="importFile" accept=".geojson,.json" class="input">
+        <p class="muted">Data dari file akan <b>ditambahkan</b> ke database.</p>
+      </div>
 
-      <h3>Peta</h3>
-      <button class="btn outline full" id="btnShot">🖼️ Simpan Peta sebagai Gambar (PNG)</button>
-      <button class="btn outline full" id="btnPrint">🖨️ Cetak Peta</button>
+      <h3>Peta Offline</h3>
+      <button class="btn outline full" id="btnOfflineTiles">📥 Simpan Peta Area Ini untuk Offline</button>
+      <p class="muted">Arahkan peta ke area kerja lapangan, lalu tekan tombol ini saat ada sinyal. Peta dasar area tersebut bisa dibuka walau tanpa sinyal.</p>
+    </section>
 
-      <h3>Kelola Data</h3>
+    <!-- TAB ADMIN -->
+    <section id="tab-admin" class="tab" data-perm="admin">
+      <h3>Pengguna &amp; Peran</h3>
+      <div id="userList" class="muted">Memuat…</div>
+      <p class="muted">Akun baru dibuat di Supabase → Authentication → Users → Add user. Akun baru otomatis berperan <b>Pimpinan</b> (lihat saja) sampai Anda ubah di sini.</p>
+
+      <h3>Tempat Sampah</h3>
+      <button class="btn outline full" id="btnTrash">🗑️ Lihat Data Terhapus</button>
+
+      <h3>Riwayat Perubahan</h3>
+      <button class="btn outline full" id="btnLog">🕘 Lihat Semua Riwayat</button>
+
+      <h3>Cadangan Data</h3>
+      <button class="btn full" id="btnBackup">💾 Unduh Cadangan Lengkap</button>
+      <p class="muted" id="backupInfo"></p>
+
+      <h3>Lainnya</h3>
       <button class="btn outline full" id="btnReload">🔄 Muat Ulang Data dari Server</button>
       <button class="btn outline full" id="btnDummy">➕ Tambahkan Data Contoh</button>
-      <button class="btn danger full" id="btnClear">🗑️ Hapus Semua Data</button>
-      <p class="muted">Data tersimpan online di database Supabase dan otomatis sinkron ke semua petugas. Perubahan dari petugas lain langsung muncul di peta.</p>
+      <button class="btn danger full" id="btnClear">🗑️ Pindahkan Semua Data ke Tempat Sampah</button>
     </section>
   </aside>
   <main id="map"></main>
@@ -311,6 +179,7 @@ table.dt tbody tr:hover{background:var(--soft)}
 <div id="drawBar" class="hidden">
   <span class="msg" id="drawMsg"></span>
   <button class="no hidden" id="drawUndo">↶ Hapus titik</button>
+  <button class="no hidden" id="drawPause">⏸ Jeda</button>
   <button class="ok" id="drawOk">Selesai</button>
   <button class="no" id="drawCancel">Batal</button>
 </div>
@@ -321,1083 +190,19 @@ table.dt tbody tr:hover{background:var(--soft)}
     <div id="modalContent"></div>
   </div>
 </div>
-
+<div id="lightbox" class="hidden"><img id="lightboxImg" alt=""><span id="lightboxCap"></span></div>
 <div id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
 <script src="https://unpkg.com/leaflet-simple-map-screenshoter@0.5.0/dist/leaflet-simple-map-screenshoter.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-<script>
-(function(){
-'use strict';
-
-/* ================= KONFIGURASI ================= */
-/* ====== ISI DENGAN DATA PROYEK SUPABASE ANDA ======
-   Supabase → Project Settings → API (atau "Connect"):
-   - Project URL           → SUPABASE_URL
-   - anon / publishable key → SUPABASE_KEY
-   Kunci ini memang aman ditaruh di halaman web; data dilindungi login + RLS. */
-const SUPABASE_URL = 'https://gtvedksheaclmkhxdtbu.supabase.co'
-const SUPABASE_KEY = 'sb_publishable_fjr5nxxKtMpeOzZ2zhqbBw_gYC3kg0V'
-const TABLE = 'features';
-const BUCKET = 'foto';
-const NAMA_DESA = 'Desa Senggigi';
-const CENTER = [-8.481989352040442, 116.05946416828388];
-const ZOOM_AWAL = 16;
-
-const KOND = {Baik:'#16a34a', Sedang:'#eab308', Rusak:'#dc2626'};
-const STATUS = {'Layak Huni':'#16a34a', 'Tidak Layak Huni':'#dc2626'};
-const RIVER = '#2563eb';
-const GREY = '#64748b';
-
-const SVG_HOUSE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="#fff"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>';
-const SVG_BRIDGE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M2 17h20M4 17v-3a8 8 0 0 1 16 0v3M8 17v-5M12 17V9.5M16 17v-5"/></svg>';
-
-const SCHEMA = {
-  jalan: {
-    label:'Jalan', icon:'🛣️', bg:'#f1f5f9', geom:'Line', hint:'Gambar garis',
-    fields:[
-      {k:'nama', l:'Nama Jalan', t:'text', req:true},
-      {k:'jenis', l:'Jenis Perkerasan', t:'select', o:['Aspal','Beton','Paving','Tanah'], half:true},
-      {k:'kondisi', l:'Kondisi', t:'select', o:['Baik','Sedang','Rusak'], half:true},
-      {k:'lebar', l:'Lebar (m)', t:'number', half:true},
-      {k:'keterangan', l:'Keterangan', t:'textarea'}
-    ],
-    cols:['nama','jenis','kondisi','lebar','panjang_m']
-  },
-  jembatan: {
-    label:'Jembatan', icon:'🌉', bg:'#f5f3ff', geom:'Point', hint:'Klik titik',
-    fields:[
-      {k:'nama', l:'Nama Jembatan', t:'text', req:true},
-      {k:'material', l:'Material', t:'select', o:['Beton','Besi','Kayu','Bambu'], half:true},
-      {k:'kondisi', l:'Kondisi', t:'select', o:['Baik','Sedang','Rusak'], half:true},
-      {k:'panjang', l:'Panjang (m)', t:'number', half:true},
-      {k:'lebar', l:'Lebar (m)', t:'number', half:true},
-      {k:'tahun', l:'Tahun Dibangun', t:'number', half:true},
-      {k:'foto', l:'Foto Jembatan (opsional)', t:'photo'},
-      {k:'keterangan', l:'Keterangan', t:'textarea'}
-    ],
-    cols:['nama','material','kondisi','panjang','tahun']
-  },
-  sungai: {
-    label:'Sungai', icon:'🌊', bg:'#eff6ff', geom:'Line', hint:'Gambar garis',
-    fields:[
-      {k:'nama', l:'Nama Sungai / Saluran', t:'text', req:true},
-      {k:'jenis', l:'Jenis', t:'select', o:['Sungai','Kali','Saluran Irigasi'], half:true},
-      {k:'rawan_banjir', l:'Rawan Banjir', t:'select', o:['Ya','Tidak'], half:true},
-      {k:'lebar', l:'Lebar Rata-rata (m)', t:'number', half:true},
-      {k:'keterangan', l:'Keterangan', t:'textarea'}
-    ],
-    cols:['nama','jenis','lebar','rawan_banjir','panjang_m']
-  },
-  rumah: {
-    label:'Rumah Warga', icon:'🏠', bg:'#f0fdf4', geom:'Point', hint:'Klik titik',
-    fields:[
-      {k:'kk', l:'Nama Kepala Keluarga', t:'text', req:true},
-      {k:'nik', l:'NIK / No. KK (opsional)', t:'text'},
-      {k:'rt', l:'RT', t:'text', half:true},
-      {k:'rw', l:'RW', t:'text', half:true},
-      {k:'alamat', l:'Alamat / Dusun', t:'text'},
-      {k:'jiwa', l:'Jumlah Anggota Keluarga', t:'number', half:true},
-      {k:'hp', l:'Nomor HP', t:'tel', half:true},
-      {k:'status', l:'Status Rumah', t:'select', o:['Layak Huni','Tidak Layak Huni']},
-      {k:'air', l:'Sumber Air', t:'select', o:['PDAM','Sumur','Mata Air','Air Hujan','Lainnya'], half:true},
-      {k:'listrik', l:'Listrik', t:'select', o:['Ya','Tidak'], half:true},
-      {k:'foto', l:'Foto Rumah (opsional)', t:'photo'},
-      {k:'keterangan', l:'Keterangan', t:'textarea'}
-    ],
-    cols:['kk','rt','rw','jiwa','status','listrik']
-  },
-  batas: {
-    label:'Batas Wilayah', icon:'🗺️', bg:'#fdf4ff', geom:'Polygon', hint:'Gambar area (Desa / Dusun / RW / RT)',
-    fields:[
-      {k:'nama', l:'Nama Wilayah', t:'text', req:true},
-      {k:'tingkat', l:'Tingkat Wilayah', t:'select', o:['Desa','Dusun','RW','RT'], half:true},
-      {k:'kepala', l:'Kepala Wilayah', t:'text', half:true},
-      {k:'keterangan', l:'Keterangan', t:'textarea'}
-    ],
-    cols:['nama','tingkat','kepala','luas_ha','jml_rumah','jml_jiwa']
-  }
-};
-const TINGKAT = {Desa:'#7c3aed', Dusun:'#db2777', RW:'#ea580c', RT:'#0891b2'};
-const TINGKAT_STYLE = {Desa:{w:4, dash:null, fill:.04}, Dusun:{w:3, dash:'10 6', fill:.07}, RW:{w:2.5, dash:'6 5', fill:.08}, RT:{w:2, dash:'3 5', fill:.1}};
-const LAYERS = Object.keys(SCHEMA);
-
-const FILTERS = {
-  jalan:{k:'kondisi', l:'Kondisi Jalan', colors:KOND},
-  jembatan:{k:'kondisi', l:'Kondisi Jembatan', colors:KOND},
-  sungai:{k:'rawan_banjir', l:'Sungai Rawan Banjir', colors:{Ya:'#dc2626', Tidak:RIVER}},
-  rumah:{k:'status', l:'Status Rumah', colors:STATUS},
-  batas:{k:'tingkat', l:'Tingkat Batas Wilayah', colors:TINGKAT}
-};
-
-/* ================= DATA CONTOH ================= */
-function dummyData(){
-  return [
-    {id:'b1', layer:'batas', geometry:{type:'Polygon', coordinates:[[[116.0555,-8.4745],[116.0725,-8.4750],[116.0730,-8.4900],[116.0560,-8.4905],[116.0555,-8.4745]]]},
-      props:{nama:'Desa Senggigi', tingkat:'Desa', kepala:'Kepala Desa', keterangan:'Contoh batas desa (bukan batas resmi)'}},
-    {id:'b2', layer:'batas', geometry:{type:'Polygon', coordinates:[[[116.0560,-8.4752],[116.0718,-8.4757],[116.0720,-8.4840],[116.0562,-8.4838],[116.0560,-8.4752]]]},
-      props:{nama:'Dusun Senggigi', tingkat:'Dusun', kepala:'Kadus Senggigi', keterangan:''}},
-    {id:'b3', layer:'batas', geometry:{type:'Polygon', coordinates:[[[116.0562,-8.4838],[116.0720,-8.4840],[116.0723,-8.4895],[116.0565,-8.4898],[116.0562,-8.4838]]]},
-      props:{nama:'Dusun Montong', tingkat:'Dusun', kepala:'Kadus Montong', keterangan:''}},
-    {id:'d1', layer:'jalan', geometry:{type:'LineString', coordinates:[[116.0580,-8.4760],[116.0588,-8.4790],[116.0594,-8.4820],[116.0598,-8.4850],[116.0603,-8.4880]]},
-      props:{nama:'Jl. Raya Senggigi', jenis:'Aspal', kondisi:'Baik', lebar:7, keterangan:'Jalan utama desa'}},
-    {id:'d2', layer:'jalan', geometry:{type:'LineString', coordinates:[[116.0594,-8.4820],[116.0615,-8.4825],[116.0640,-8.4832]]},
-      props:{nama:'Jl. Batu Bolong', jenis:'Paving', kondisi:'Sedang', lebar:4, keterangan:''}},
-    {id:'d3', layer:'jalan', geometry:{type:'LineString', coordinates:[[116.0603,-8.4850],[116.0625,-8.4858],[116.0632,-8.4872]]},
-      props:{nama:'Gang Melati', jenis:'Tanah', kondisi:'Rusak', lebar:2.5, keterangan:'Becek saat hujan, perlu perbaikan'}},
-    {id:'d4', layer:'sungai', geometry:{type:'LineString', coordinates:[[116.0700,-8.4790],[116.0660,-8.4800],[116.0630,-8.4808],[116.0600,-8.4805],[116.0570,-8.4800]]},
-      props:{nama:'Kali Senggigi', jenis:'Sungai', lebar:12, rawan_banjir:'Ya', keterangan:'Meluap saat hujan deras'}},
-    {id:'d5', layer:'sungai', geometry:{type:'LineString', coordinates:[[116.0680,-8.4850],[116.0650,-8.4862],[116.0620,-8.4866]]},
-      props:{nama:'Saluran Irigasi Montong', jenis:'Saluran Irigasi', lebar:2, rawan_banjir:'Tidak', keterangan:''}},
-    {id:'d6', layer:'jembatan', geometry:{type:'Point', coordinates:[116.0591,-8.4804]},
-      props:{nama:'Jembatan Kali Senggigi', material:'Beton', kondisi:'Baik', panjang:15, lebar:7, tahun:2015, keterangan:''}},
-    {id:'d7', layer:'jembatan', geometry:{type:'Point', coordinates:[116.0645,-8.4804]},
-      props:{nama:'Jembatan Gantung Dusun', material:'Kayu', kondisi:'Rusak', panjang:10, lebar:1.5, tahun:2008, keterangan:'Papan lantai lapuk'}},
-    {id:'d8', layer:'jembatan', geometry:{type:'Point', coordinates:[116.0635,-8.4864]},
-      props:{nama:'Jembatan Irigasi Montong', material:'Besi', kondisi:'Sedang', panjang:4, lebar:2, tahun:2012, keterangan:''}},
-    {id:'d9', layer:'rumah', geometry:{type:'Point', coordinates:[116.0612,-8.4818]},
-      props:{kk:'Ahmad Fauzi', nik:'', rt:'01', rw:'02', alamat:'Dusun Senggigi', jiwa:4, hp:'081234567890', status:'Layak Huni', air:'PDAM', listrik:'Ya', keterangan:''}},
-    {id:'d10', layer:'rumah', geometry:{type:'Point', coordinates:[116.0628,-8.4836]},
-      props:{kk:'Baiq Nurhayati', nik:'', rt:'01', rw:'02', alamat:'Dusun Senggigi', jiwa:5, hp:'', status:'Tidak Layak Huni', air:'Sumur', listrik:'Ya', keterangan:'Atap bocor, dinding bambu'}},
-    {id:'d11', layer:'rumah', geometry:{type:'Point', coordinates:[116.0618,-8.4862]},
-      props:{kk:'Lalu Muhammad Saleh', nik:'', rt:'03', rw:'01', alamat:'Dusun Montong', jiwa:3, hp:'', status:'Layak Huni', air:'Sumur', listrik:'Tidak', keterangan:''}}
-  ];
-}
-
-/* ================= UTILITAS ================= */
-const $ = s => document.querySelector(s);
-const $$ = s => Array.from(document.querySelectorAll(s));
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = (n, d=0) => (Number(n)||0).toLocaleString('id-ID', {maximumFractionDigits:d, minimumFractionDigits:0});
-const uid = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-const isMobile = () => window.innerWidth <= 768;
-const today = () => new Date().toISOString().slice(0,10).replace(/-/g,'');
-
-function toast(msg){
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
-}
-function lineLength(coords){
-  let s = 0;
-  for (let i=1;i<coords.length;i++) s += L.latLng(coords[i-1][1],coords[i-1][0]).distanceTo(L.latLng(coords[i][1],coords[i][0]));
-  return s;
-}
-function featLength(f){ return f.geometry.type === 'LineString' ? lineLength(f.geometry.coordinates) : 0; }
-// Luas poligon (m²) – rumus geodesik bola (sama seperti Leaflet.draw)
-function ringArea(ring){
-  const R = 6378137, rad = Math.PI/180; let a = 0;
-  for (let i=0;i<ring.length;i++){
-    const p1 = ring[i], p2 = ring[(i+1)%ring.length];
-    a += (p2[0]-p1[0])*rad * (2 + Math.sin(p1[1]*rad) + Math.sin(p2[1]*rad));
-  }
-  return Math.abs(a * R * R / 2);
-}
-function polyArea(coords){ return coords.length ? Math.max(0, ringArea(coords[0]) - coords.slice(1).reduce((s,r) => s + ringArea(r), 0)) : 0; }
-function featArea(f){ return f.geometry.type === 'Polygon' ? polyArea(f.geometry.coordinates) : 0; }
-function inRing(pt, ring){
-  let inside = false;
-  for (let i=0, j=ring.length-1; i<ring.length; j=i++){
-    const [xi, yi] = ring[i], [xj, yj] = ring[j];
-    if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj-xi)*(pt[1]-yi)/(yj-yi) + xi)) inside = !inside;
-  }
-  return inside;
-}
-function inPolygon(pt, coords){ return inRing(pt, coords[0]) && !coords.slice(1).some(h => inRing(pt, h)); }
-function rumahDalam(f){
-  if (f.geometry.type !== 'Polygon') return [];
-  return features.filter(r => r.layer === 'rumah' && inPolygon(r.geometry.coordinates, f.geometry.coordinates));
-}
-function isiWilayah(f){
-  const rs = rumahDalam(f);
-  return {rumah: rs.length, jiwa: rs.reduce((s,r) => s + (Number(r.props.jiwa)||0), 0), rtlh: rs.filter(r => r.props.status === 'Tidak Layak Huni').length,
-    jembatan: features.filter(x => x.layer === 'jembatan' && inPolygon(x.geometry.coordinates, f.geometry.coordinates)).length};
-}
-function displayName(f){ return f.props.nama || f.props.kk || '(tanpa nama)'; }
-function colLabel(layer, k){
-  if (k === 'panjang_m') return 'Panjang (m)';
-  if (k === 'luas_ha') return 'Luas (ha)';
-  if (k === 'jml_rumah') return 'Jml Rumah';
-  if (k === 'jml_jiwa') return 'Jml Jiwa';
-  const f = SCHEMA[layer].fields.find(x => x.k === k);
-  return f ? f.l.replace(' (opsional)','') : k;
-}
-function getVal(f, k){
-  if (k === 'panjang_m') return Math.round(featLength(f));
-  if (k === 'luas_ha') return Math.round(featArea(f)/100)/100;
-  if (k === 'jml_rumah') return isiWilayah(f).rumah;
-  if (k === 'jml_jiwa') return isiWilayah(f).jiwa;
-  return f.props[k];
-}
-function download(name, content, type){
-  const blob = content instanceof Blob ? content : new Blob([content], {type});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-
-/* ================= PENYIMPANAN ONLINE (SUPABASE) ================= */
-let features = [];
-const CONFIGURED = !SUPABASE_URL.startsWith('ISI_') && !SUPABASE_KEY.startsWith('ISI_');
-const sb = (CONFIGURED && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-
-function fromRow(r){
-  return {id:r.id, layer:r.layer, geometry:r.geometry, props:r.props || {},
-    created_at:r.created_at, updated_at:r.updated_at, created_by:r.created_by, updated_by:r.updated_by};
-}
-function upsertLocal(f){ const i = features.findIndex(x => x.id === f.id); if (i >= 0) features[i] = f; else features.push(f); }
-function showLoading(on, text){ $('#loading').classList.toggle('hidden', !on); if (text) $('#loadingText').textContent = text; }
-function setSync(state){
-  const d = $('#syncDot'); d.className = 'sync' + (state === 'on' ? ' on' : state === 'off' ? ' off' : '');
-  d.title = {on:'Tersambung — data sinkron otomatis', off:'Terputus — periksa koneksi internet', wait:'Menyambung…'}[state] || '';
-}
-function dbErr(e, aksi){
-  console.error(e);
-  let m = (e && e.message) || String(e);
-  if (/JWT|token|session/i.test(m)) m = 'Sesi login habis. Silakan keluar lalu masuk lagi.';
-  else if (/Failed to fetch|NetworkError|network|Load failed/i.test(m)) m = 'Tidak ada koneksi internet. Coba lagi setelah tersambung.';
-  else if (/row-level security|permission|not allowed|Unauthorized/i.test(m)) m = 'Akun Anda tidak punya izin untuk tindakan ini.';
-  else if (/Bucket not found/i.test(m)) m = 'Bucket foto belum dibuat. Jalankan ulang skrip setup SQL.';
-  alert(`Gagal ${aksi}.\n${m}`);
-}
-
-async function loadAll(){
-  if (!sb) return;
-  showLoading(true, 'Memuat data dari server…');
-  try {
-    const all = [], step = 1000;
-    for (let from = 0; ; from += step){
-      const {data, error} = await sb.from(TABLE).select('*').order('created_at').range(from, from + step - 1);
-      if (error) throw error;
-      all.push(...data); if (data.length < step) break;
-    }
-    features = all.map(fromRow);
-    render();
-  } catch(e){ dbErr(e, 'memuat data'); }
-  finally { showLoading(false); }
-}
-async function dbInsert(rows){
-  const out = [];
-  for (let i = 0; i < rows.length; i += 300){
-    const {data, error} = await sb.from(TABLE).insert(rows.slice(i, i + 300)).select();
-    if (error) throw error;
-    out.push(...data);
-  }
-  out.map(fromRow).forEach(upsertLocal);
-  return out;
-}
-async function dbUpdate(id, patch){
-  const {data, error} = await sb.from(TABLE).update(patch).eq('id', id).select().single();
-  if (error) throw error;
-  upsertLocal(fromRow(data));
-  return data;
-}
-async function dbDelete(id){
-  const {error} = await sb.from(TABLE).delete().eq('id', id);
-  if (error) throw error;
-  features = features.filter(x => x.id !== id);
-}
-
-/* Foto: disimpan di Supabase Storage (bucket privat, hanya petugas yang login bisa melihat) */
-const fotoCache = {};
-const isPath = p => p && !/^(data:|https?:)/.test(p);
-function dataUrlToBlob(d){
-  const [h, b] = d.split(','); const mime = (h.match(/:(.*?);/) || [])[1] || 'image/jpeg';
-  const bin = atob(b); const arr = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-  return new Blob([arr], {type:mime});
-}
-async function uploadFoto(dataUrl){
-  const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : uid();
-  const path = `${new Date().toISOString().slice(0,7)}/${id}.jpg`;
-  const {error} = await sb.storage.from(BUCKET).upload(path, dataUrlToBlob(dataUrl), {contentType:'image/jpeg', upsert:false});
-  if (error) throw error;
-  fotoCache[path] = {url:dataUrl, exp:Date.now() + 3.5e6};
-  return path;
-}
-async function prepareFoto(props){
-  if (props.foto && String(props.foto).startsWith('data:')) props.foto = await uploadFoto(props.foto);
-  return props;
-}
-async function removeFoto(paths){
-  paths = paths.filter(isPath);
-  for (let i = 0; i < paths.length; i += 100){ try { await sb.storage.from(BUCKET).remove(paths.slice(i, i + 100)); } catch(e){} }
-}
-async function fotoUrl(path){
-  if (!path) return '';
-  if (!isPath(path)) return path;
-  const c = fotoCache[path]; if (c && c.exp > Date.now()) return c.url;
-  const {data, error} = await sb.storage.from(BUCKET).createSignedUrl(path, 3600);
-  if (error) return '';
-  fotoCache[path] = {url:data.signedUrl, exp:Date.now() + 3.5e6};
-  return data.signedUrl;
-}
-function fillFotos(root){
-  if (!root) return;
-  root.querySelectorAll('img[data-foto]').forEach(async img => {
-    const u = await fotoUrl(img.dataset.foto);
-    if (img.dataset.foto) { if (u) img.src = u; else img.alt = 'Foto tidak dapat dimuat'; }
-  });
-}
-
-/* Sinkron realtime: perubahan dari petugas lain langsung tampil */
-let channel = null, wasOff = false, renderTimer = null, pendingRender = false;
-function scheduleRender(){
-  if (editGeomId){ pendingRender = true; return; }
-  clearTimeout(renderTimer); renderTimer = setTimeout(render, 200);
-}
-function subscribeRealtime(){
-  if (channel) sb.removeChannel(channel);
-  setSync('wait');
-  channel = sb.channel('features-sync')
-    .on('postgres_changes', {event:'*', schema:'public', table:TABLE}, payload => {
-      if (payload.eventType === 'DELETE') features = features.filter(x => x.id !== payload.old.id);
-      else upsertLocal(fromRow(payload.new));
-      scheduleRender();
-    })
-    .subscribe(status => {
-      if (status === 'SUBSCRIBED'){ setSync('on'); if (wasOff){ wasOff = false; loadAll(); } }
-      else if (['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){ setSync('off'); wasOff = true; }
-    });
-}
-window.addEventListener('offline', () => { setSync('off'); wasOff = true; toast('Koneksi internet terputus'); });
-window.addEventListener('online', () => { toast('Tersambung kembali'); if (sb && started) subscribeRealtime(); });
-
-/* ================= PETA ================= */
-const map = L.map('map', {zoomControl:true, maxZoom:20}).setView(CENTER, ZOOM_AWAL);
-// Catatan: server tile resmi OSM menolak akses dari file lokal (file://),
-// jadi peta jalan bawaan memakai Esri.
-const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {maxZoom:20, maxNativeZoom:19, crossOrigin:true, attribution:'Peta &copy; Esri'});
-const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:20, maxNativeZoom:19, crossOrigin:true, attribution:'&copy; OpenStreetMap'});
-const satUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-const sat = L.tileLayer(satUrl, {maxZoom:20, maxNativeZoom:18, crossOrigin:true, attribution:'Citra &copy; Esri'});
-const hybrid = L.layerGroup([
-  L.tileLayer(satUrl, {maxZoom:20, maxNativeZoom:18, crossOrigin:true, attribution:'Citra &copy; Esri'}),
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:20, maxNativeZoom:18, crossOrigin:true})
-]);
-// Saat dibuka dari file lokal (file://), OSM & CARTO menolak akses.
-// Esri tetap bisa, jadi Esri dipakai sebagai bawaan.
-const isLocalFile = location.protocol === 'file:';
-const baseMaps = {'Peta Jalan (Esri)':esriStreet, 'Citra Satelit':sat, 'Satelit + Label':hybrid};
-if (!isLocalFile){ baseMaps['OpenStreetMap'] = osm; }
-esriStreet.addTo(map);
-L.control.layers(baseMaps, null, {position:'topright'}).addTo(map);
-// Jika suatu peta dasar gagal dimuat berulang kali, beri tahu pengguna
-let tileErr = 0;
-Object.values(baseMaps).forEach(b => (b.eachLayer ? b.eachLayer(t => t.on('tileerror', onTileErr)) : b.on('tileerror', onTileErr)));
-function onTileErr(){ if (++tileErr === 8) toast('Peta dasar gagal dimuat. Periksa internet atau pilih peta dasar lain (ikon kanan atas).'); }
-map.on('baselayerchange', () => tileErr = 0);
-L.control.scale({imperial:false, position:'bottomleft'}).addTo(map);
-try { map.pm.setLang('id'); } catch(e){}
-map.pm.setGlobalOptions({snappable:true, snapDistance:15});
-
-const groups = {};
-LAYERS.forEach(l => { groups[l] = L.featureGroup().addTo(map); });
-let featureLayers = {};
-
-/* Ikon */
-function bridgeIcon(color){
-  return L.divIcon({className:'pin', html:`<div class="sq-shape" style="background:${color}">${SVG_BRIDGE}</div>`, iconSize:[28,28], iconAnchor:[14,14], popupAnchor:[0,-14]});
-}
-function houseIcon(color){
-  return L.divIcon({className:'pin', html:`<div class="pin-shape" style="background:${color}"><span>${SVG_HOUSE}</span></div>`, iconSize:[30,30], iconAnchor:[15,30], popupAnchor:[0,-28]});
-}
-function riverWeight(lebar){ const w = Number(lebar)||0; return w >= 10 ? 7 : w >= 4 ? 5 : 3; }
-
-function makeLayer(f){
-  const p = f.props;
-  if (f.layer === 'batas'){
-    const c = TINGKAT[p.tingkat] || '#7c3aed', st = TINGKAT_STYLE[p.tingkat] || TINGKAT_STYLE.Desa;
-    const ll = f.geometry.coordinates.map(r => r.map(c => [c[1], c[0]]));
-    return L.polygon(ll, {color:c, weight:st.w, dashArray:st.dash, fillColor:c, fillOpacity:st.fill, opacity:.9})
-      .bindTooltip(esc(displayName(f)), {sticky:true});
-  }
-  if (f.layer === 'jalan' || f.layer === 'sungai'){
-    const ll = f.geometry.coordinates.map(c => [c[1], c[0]]);
-    const style = f.layer === 'jalan'
-      ? {color:KOND[p.kondisi]||GREY, weight:6, opacity:.9, lineCap:'round', lineJoin:'round'}
-      : {color:RIVER, weight:riverWeight(p.lebar), opacity:.8, lineCap:'round', lineJoin:'round', dashArray:p.jenis==='Saluran Irigasi'?'8 6':null};
-    return L.polyline(ll, style).bindTooltip(esc(displayName(f)), {sticky:true});
-  }
-  const [lng, lat] = f.geometry.coordinates;
-  const icon = f.layer === 'jembatan' ? bridgeIcon(KOND[p.kondisi]||GREY) : houseIcon(STATUS[p.status]||GREY);
-  return L.marker([lat, lng], {icon}).bindTooltip(esc(displayName(f)), {direction:'top', offset:[0,-20]});
-}
-
-function popupHtml(id){
-  const f = features.find(x => x.id === id); if (!f) return '';
-  const S = SCHEMA[f.layer];
-  let rows = '';
-  S.fields.forEach(fd => {
-    if (fd.t === 'photo') return;
-    const v = f.props[fd.k];
-    rows += `<tr><td>${esc(fd.l.replace(' (opsional)',''))}</td><td>${(v===''||v==null)?'-':esc(v)}</td></tr>`;
-  });
-  if (f.geometry.type === 'LineString') rows += `<tr><td>Panjang</td><td><b>${fmt(featLength(f))} m</b></td></tr>`;
-  else if (f.geometry.type === 'Polygon'){
-    const a = featArea(f), w = isiWilayah(f);
-    rows += `<tr><td>Luas</td><td><b>${fmt(a/10000,2)} ha</b> (${fmt(a)} m²)</td></tr>
-      <tr><td>Rumah di dalam</td><td><b>${w.rumah}</b> rumah · ${w.jiwa} jiwa</td></tr>
-      <tr><td>Tidak layak huni</td><td>${w.rtlh} rumah</td></tr>
-      <tr><td>Jembatan</td><td>${w.jembatan} unit</td></tr>`;
-  }
-  else rows += `<tr><td>Koordinat</td><td>${f.geometry.coordinates[1].toFixed(6)}, ${f.geometry.coordinates[0].toFixed(6)}</td></tr>`;
-  const foto = f.props.foto ? `<img data-foto="${esc(f.props.foto)}" alt="Memuat foto…">` : '';
-  const tgl = d => d ? new Date(d).toLocaleString('id-ID', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
-  const meta = f.updated_at ? `<div class="meta">Diperbarui ${tgl(f.updated_at)}${f.updated_by ? ' oleh ' + esc(f.updated_by) : ''}</div>` : '';
-  return `<div class="pp"><div class="pp-type">${S.icon} ${S.label}</div><h4>${esc(displayName(f))}</h4>
-    <table>${rows}</table>${foto}${meta}
-    <div class="pp-actions">
-      <button onclick="App.editAttr('${id}')">✏️ Edit</button>
-      <button onclick="App.editGeom('${id}')">📐 ${f.geometry.type==='Point'?'Pindah':'Ubah Bentuk'}</button>
-      <button class="del" onclick="App.remove('${id}')">🗑️ Hapus</button>
-    </div></div>`;
-}
-
-/* Filter */
-const filterState = {};
-LAYERS.forEach(l => { filterState[l] = {}; SCHEMA[l].fields.find(x => x.k === FILTERS[l].k).o.forEach(o => filterState[l][o] = true); });
-function passFilter(f){
-  const fc = FILTERS[f.layer]; const v = f.props[fc.k];
-  if (!v || !(v in filterState[f.layer])) return true;
-  return filterState[f.layer][v];
-}
-
-function render(){
-  LAYERS.forEach(l => groups[l].clearLayers());
-  featureLayers = {};
-  // urutan: sungai paling bawah, lalu jalan, lalu titik
-  const order = {batas:-1, sungai:0, jalan:1, jembatan:2, rumah:3};
-  // batas: wilayah besar digambar dulu supaya RT/RW kecil tetap bisa diklik
-  const tOrder = {Desa:0, Dusun:1, RW:2, RT:3};
-  [...features].sort((a,b) => (order[a.layer]-order[b.layer]) || ((tOrder[a.props.tingkat]??0)-(tOrder[b.props.tingkat]??0))).forEach(f => {
-    if (!passFilter(f)) return;
-    const lyr = makeLayer(f);
-    lyr.bindPopup(() => popupHtml(f.id), {maxWidth:300, minWidth:230});
-    groups[f.layer].addLayer(lyr);
-    featureLayers[f.id] = lyr;
-  });
-  groups.batas.bringToBack();
-  updateCounts(); renderTable(); renderStats(); doSearch();
-}
-
-function zoomTo(id){
-  const lyr = featureLayers[id];
-  if (!lyr){ toast('Data ini sedang disembunyikan oleh filter.'); return; }
-  const f = features.find(x => x.id === id);
-  if (!map.hasLayer(groups[f.layer])){ map.addLayer(groups[f.layer]); $(`#vis-${f.layer}`).checked = true; }
-  if (isMobile()) setSidebar(false);
-  if (lyr.getLatLng) map.setView(lyr.getLatLng(), Math.max(map.getZoom(), 18));
-  else map.fitBounds(lyr.getBounds(), {padding:[60,60], maxZoom:18});
-  setTimeout(() => lyr.openPopup(lyr.getLatLng ? undefined : lyr.getCenter()), 350);
-}
-
-/* Legenda */
-const legend = L.control({position:'bottomright'});
-legend.onAdd = function(){
-  const d = L.DomUtil.create('div', 'legend' + (isMobile() ? ' closed' : ''));
-  const ln = (c, w, dash) => `<span class="ln" style="border-top:${w}px ${dash?'dashed':'solid'} ${c}"></span>`;
-  const dt = c => `<span class="dot" style="background:${c};border-radius:3px"></span>`;
-  d.innerHTML = `<div class="lh"><span>Legenda</span><span>▾</span></div><div class="lb">
-    <div class="ls">Batas Wilayah</div>
-    ${Object.keys(TINGKAT).map(t => `<div class="li">${ln(TINGKAT[t], 3, TINGKAT_STYLE[t].dash)}${t}</div>`).join('')}
-    <div class="ls">Jalan</div>
-    <div class="li">${ln(KOND.Baik,4)}Baik</div><div class="li">${ln(KOND.Sedang,4)}Sedang</div><div class="li">${ln(KOND.Rusak,4)}Rusak</div>
-    <div class="ls">Sungai</div>
-    <div class="li">${ln(RIVER,6)}Sungai besar (≥10 m)</div><div class="li">${ln(RIVER,3)}Sungai kecil / kali</div><div class="li">${ln(RIVER,3,true)}Saluran irigasi</div>
-    <div class="ls">Jembatan</div>
-    <div class="li">${dt(KOND.Baik)}Baik</div><div class="li">${dt(KOND.Sedang)}Sedang</div><div class="li">${dt(KOND.Rusak)}Rusak</div>
-    <div class="ls">Rumah Warga</div>
-    <div class="li"><span class="dot" style="background:${STATUS['Layak Huni']}"></span>Layak huni</div>
-    <div class="li"><span class="dot" style="background:${STATUS['Tidak Layak Huni']}"></span>Tidak layak huni</div></div>`;
-  L.DomEvent.disableClickPropagation(d);
-  d.querySelector('.lh').onclick = () => d.classList.toggle('closed');
-  return d;
-};
-legend.addTo(map);
-
-/* ================= SIDEBAR ================= */
-function setSidebar(open){
-  $('#app').classList.toggle('collapsed', !open);
-  setTimeout(() => map.invalidateSize(), 300);
-}
-$('#btnToggle').onclick = () => setSidebar($('#app').classList.contains('collapsed'));
-if (isMobile()) setSidebar(false);
-
-$$('.tabs button').forEach(b => b.onclick = () => {
-  $$('.tabs button').forEach(x => x.classList.toggle('active', x === b));
-  $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + b.dataset.tab));
-});
-
-// tombol tambah
-$('#addGrid').innerHTML = LAYERS.map(l => `<button class="add-btn" data-add="${l}">
-  <span class="ic" style="background:${SCHEMA[l].bg}">${SCHEMA[l].icon}</span>
-  <span>${SCHEMA[l].label}<small>${SCHEMA[l].hint}</small></span></button>`).join('');
-$$('[data-add]').forEach(b => b.onclick = () => startDraw(b.dataset.add));
-
-// daftar layer
-$('#layerList').innerHTML = LAYERS.map(l => `<label class="layer-row">
-  <input type="checkbox" id="vis-${l}" checked> <span>${SCHEMA[l].icon}</span>
-  <span class="nm">${SCHEMA[l].label}</span><span class="badge" id="cnt-${l}">0</span></label>`).join('');
-LAYERS.forEach(l => $(`#vis-${l}`).onchange = e => e.target.checked ? map.addLayer(groups[l]) : map.removeLayer(groups[l]));
-function updateCounts(){ LAYERS.forEach(l => $(`#cnt-${l}`).textContent = features.filter(f => f.layer === l).length); }
-
-// filter
-$('#filterBox').innerHTML = LAYERS.map(l => {
-  const fc = FILTERS[l];
-  return `<div class="fg"><div class="fg-title">${fc.l}</div><div class="chips">` +
-    Object.keys(filterState[l]).map(v => `<label class="chip"><input type="checkbox" data-fl="${l}" data-fv="${esc(v)}" checked>
-      <span class="dot" style="background:${fc.colors[v]||GREY}"></span>${esc(v)}</label>`).join('') + '</div></div>';
-}).join('');
-$$('[data-fl]').forEach(c => c.onchange = () => { filterState[c.dataset.fl][c.dataset.fv] = c.checked; render(); });
-function setFilter(layer, key, val){ filterState[layer][key] = val; const c = document.querySelector(`[data-fl="${layer}"][data-fv="${key}"]`); if (c) c.checked = val; }
-$$('[data-quick]').forEach(b => b.onclick = () => {
-  const q = b.dataset.quick;
-  LAYERS.forEach(l => Object.keys(filterState[l]).forEach(k => setFilter(l, k, true)));
-  LAYERS.forEach(l => { map.addLayer(groups[l]); $(`#vis-${l}`).checked = true; });
-  if (q === 'jalanRusak'){
-    setFilter('jalan','Baik',false); setFilter('jalan','Sedang',false);
-    ['jembatan','sungai','rumah'].forEach(l => { map.removeLayer(groups[l]); $(`#vis-${l}`).checked = false; });
-  } else if (q === 'rtlh'){
-    setFilter('rumah','Layak Huni',false);
-    ['jalan','jembatan','sungai'].forEach(l => { map.removeLayer(groups[l]); $(`#vis-${l}`).checked = false; });
-  }
-  render();
-  if (q !== 'reset'){ const vis = Object.values(featureLayers).filter(x => map.hasLayer(x)); if (vis.length) map.fitBounds(L.featureGroup(vis).getBounds(), {padding:[50,50], maxZoom:18}); }
-  toast(q === 'reset' ? 'Semua data ditampilkan' : 'Filter diterapkan');
-});
-
-// pencarian
-function doSearch(){
-  const q = $('#searchInput').value.trim().toLowerCase();
-  const box = $('#searchResults');
-  if (!q){ box.innerHTML = ''; return; }
-  const res = features.filter(f => Object.entries(f.props).some(([k,v]) => k !== 'foto' && String(v ?? '').toLowerCase().includes(q))).slice(0, 30);
-  box.innerHTML = res.length ? res.map(f => {
-    const sub = f.layer === 'batas' ? (f.props.tingkat || '') : f.layer === 'rumah' ? `RT ${f.props.rt||'-'}/RW ${f.props.rw||'-'} · ${f.props.status||''}` : (f.props.kondisi || f.props.jenis || '');
-    return `<div class="sr" data-id="${f.id}"><span>${SCHEMA[f.layer].icon}</span><div><b>${esc(displayName(f))}</b><small>${SCHEMA[f.layer].label} · ${esc(sub)}</small></div></div>`;
-  }).join('') : '<div class="muted" style="padding:8px">Tidak ditemukan.</div>';
-  box.querySelectorAll('.sr').forEach(el => el.onclick = () => zoomTo(el.dataset.id));
-}
-$('#searchInput').addEventListener('input', doSearch);
-
-/* ================= TABEL ================= */
-const layerOptions = LAYERS.map(l => `<option value="${l}">${SCHEMA[l].icon} ${SCHEMA[l].label}</option>`).join('');
-$('#tableLayer').innerHTML = layerOptions;
-$('#exportLayer').innerHTML = '<option value="all">Semua layer</option>' + layerOptions;
-let sortState = {k:null, dir:1};
-$('#tableLayer').onchange = () => { sortState = {k:null, dir:1}; renderTable(); };
-
-function renderTable(){
-  const l = $('#tableLayer').value; const S = SCHEMA[l];
-  let rows = features.filter(f => f.layer === l);
-  if (sortState.k){
-    const k = sortState.k;
-    rows.sort((a,b) => {
-      const x = getVal(a,k), y = getVal(b,k);
-      const nx = parseFloat(x), ny = parseFloat(y);
-      const r = (!isNaN(nx) && !isNaN(ny)) ? nx - ny : String(x??'').localeCompare(String(y??''), 'id', {numeric:true});
-      return r * sortState.dir;
-    });
-  }
-  $('#tableInfo').textContent = `${rows.length} data ${S.label.toLowerCase()}`;
-  const head = '<thead><tr>' + S.cols.map(k => `<th data-k="${k}">${esc(colLabel(l,k))}${sortState.k===k?(sortState.dir>0?' ▲':' ▼'):''}</th>`).join('') + '</tr></thead>';
-  const body = '<tbody>' + (rows.length ? rows.map(f => `<tr data-id="${f.id}">` + S.cols.map(k => {
-    const v = getVal(f,k); return `<td>${v===''||v==null?'-':esc(k==='panjang_m'?fmt(v):v)}</td>`;
-  }).join('') + '</tr>').join('') : `<tr><td colspan="${S.cols.length}" class="muted">Belum ada data.</td></tr>`) + '</tbody>';
-  const t = $('#dataTable'); t.innerHTML = head + body;
-  t.querySelectorAll('th').forEach(th => th.onclick = () => {
-    sortState = {k:th.dataset.k, dir: sortState.k === th.dataset.k ? -sortState.dir : 1}; renderTable();
-  });
-  t.querySelectorAll('tbody tr[data-id]').forEach(tr => tr.onclick = () => zoomTo(tr.dataset.id));
-}
-
-/* ================= STATISTIK ================= */
-function bar(label, val, max, color, txt){
-  const pct = max ? Math.max(2, val/max*100) : 0;
-  return `<div class="bar-row"><div class="top"><span>${label}</span><b>${txt}</b></div><div class="bar"><span style="width:${val?pct:0}%;background:${color}"></span></div></div>`;
-}
-function renderStats(){
-  const by = l => features.filter(f => f.layer === l);
-  const jalan = by('jalan'), jemb = by('jembatan'), sungai = by('sungai'), rumah = by('rumah');
-  const totJalan = jalan.reduce((s,f) => s + featLength(f), 0) / 1000;
-  const totSungai = sungai.reduce((s,f) => s + featLength(f), 0) / 1000;
-  const jiwa = rumah.reduce((s,f) => s + (Number(f.props.jiwa)||0), 0);
-  const rtlh = rumah.filter(f => f.props.status === 'Tidak Layak Huni').length;
-  const noLis = rumah.filter(f => f.props.listrik === 'Tidak').length;
-
-  let h = `<h3>Ringkasan ${NAMA_DESA}</h3><div class="cards">
-    <div class="card"><div class="v">${fmt(totJalan,2)} km</div><div class="l">Total panjang jalan</div></div>
-    <div class="card"><div class="v">${jemb.length}</div><div class="l">Jembatan</div></div>
-    <div class="card"><div class="v">${fmt(totSungai,2)} km</div><div class="l">Total panjang sungai</div></div>
-    <div class="card"><div class="v">${rumah.length}</div><div class="l">Rumah · ${fmt(jiwa)} jiwa</div></div></div>`;
-
-  h += `<h3>Jalan per Kondisi</h3><div class="stat-box">`;
-  ['Baik','Sedang','Rusak'].forEach(k => {
-    const km = jalan.filter(f => f.props.kondisi === k).reduce((s,f) => s + featLength(f), 0)/1000;
-    h += bar(`${k} (${jalan.filter(f => f.props.kondisi === k).length} ruas)`, km, totJalan, KOND[k], fmt(km,2)+' km');
-  });
-  h += `</div><h3>Jembatan per Kondisi</h3><div class="stat-box">`;
-  ['Baik','Sedang','Rusak'].forEach(k => { const n = jemb.filter(f => f.props.kondisi === k).length; h += bar(k, n, jemb.length, KOND[k], n+' unit'); });
-  h += `</div><h3>Sungai</h3><div class="stat-box">
-    ${bar('Jumlah sungai/saluran', sungai.length, sungai.length, RIVER, sungai.length)}
-    ${bar('Rawan banjir', sungai.filter(f => f.props.rawan_banjir === 'Ya').length, sungai.length, '#dc2626', sungai.filter(f => f.props.rawan_banjir === 'Ya').length)}
-  </div><h3>Rumah Warga</h3><div class="stat-box">
-    ${bar('Layak huni', rumah.length - rtlh, rumah.length, STATUS['Layak Huni'], rumah.length - rtlh)}
-    ${bar('Tidak layak huni', rtlh, rumah.length, STATUS['Tidak Layak Huni'], rtlh)}
-    ${bar('Tanpa listrik', noLis, rumah.length, '#f97316', noLis)}
-  </div>`;
-
-  const grp = {};
-  rumah.forEach(f => {
-    const key = `RT ${f.props.rt||'-'} / RW ${f.props.rw||'-'}`;
-    grp[key] = grp[key] || {r:0, j:0, t:0};
-    grp[key].r++; grp[key].j += Number(f.props.jiwa)||0; if (f.props.status === 'Tidak Layak Huni') grp[key].t++;
-  });
-  const keys = Object.keys(grp).sort((a,b) => a.localeCompare(b, 'id', {numeric:true}));
-  h += `<h3>Per RT/RW (dari isian data rumah)</h3><div class="tbl-wrap" style="max-height:none"><table class="dt"><thead><tr><th>RT/RW</th><th>Rumah</th><th>Jiwa</th><th>Tdk Layak</th></tr></thead><tbody>` +
-    (keys.length ? keys.map(k => `<tr><td>${esc(k)}</td><td>${grp[k].r}</td><td>${grp[k].j}</td><td>${grp[k].t}</td></tr>`).join('') : '<tr><td colspan="4" class="muted">Belum ada data rumah.</td></tr>') +
-    `</tbody></table></div>`;
-
-  const tOrd = {Desa:0, Dusun:1, RW:2, RT:3};
-  const batas = by('batas').sort((a,b) => ((tOrd[a.props.tingkat]??9)-(tOrd[b.props.tingkat]??9)) || displayName(a).localeCompare(displayName(b),'id',{numeric:true}));
-  h += `<h3>Per Batas Wilayah (dihitung dari peta)</h3><div class="tbl-wrap" style="max-height:none"><table class="dt"><thead><tr><th>Wilayah</th><th>Luas (ha)</th><th>Rumah</th><th>Jiwa</th><th>Tdk Layak</th></tr></thead><tbody>` +
-    (batas.length ? batas.map(f => { const w = isiWilayah(f);
-      return `<tr data-id="${f.id}" style="cursor:pointer"><td><span class="dot" style="background:${TINGKAT[f.props.tingkat]||GREY}"></span> ${esc(displayName(f))} <span class="muted">${esc(f.props.tingkat||'')}</span></td><td>${fmt(featArea(f)/10000,2)}</td><td>${w.rumah}</td><td>${w.jiwa}</td><td>${w.rtlh}</td></tr>`; }).join('')
-      : '<tr><td colspan="5" class="muted">Belum ada batas wilayah. Gambar lewat tombol "Batas Wilayah".</td></tr>') +
-    `</tbody></table></div>`;
-  $('#statsBox').innerHTML = h;
-  $('#statsBox').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => zoomTo(tr.dataset.id));
-}
-
-/* ================= MENGGAMBAR ================= */
-let drawType = null, editGeomId = null;
-function showBar(msg, mode){
-  $('#drawMsg').textContent = msg;
-  $('#drawUndo').classList.toggle('hidden', mode !== 'line' && mode !== 'polygon');
-  $('#drawOk').classList.toggle('hidden', mode === 'point');
-  $('#drawOk').textContent = mode === 'edit' ? 'Simpan Posisi' : 'Selesai';
-  $('#drawBar').classList.remove('hidden');
-}
-function hideBar(){ $('#drawBar').classList.add('hidden'); }
-
-function startDraw(type){
-  cancelAll();
-  drawType = type;
-  if (isMobile()) setSidebar(false);
-  const S = SCHEMA[type];
-  if (S.geom === 'Polygon'){
-    const c = '#7c3aed';
-    map.pm.enableDraw('Polygon', {templineStyle:{color:c, weight:3}, hintlineStyle:{color:c, dashArray:[5,5]}, pathOptions:{color:c, weight:3, fillOpacity:.1}, finishOn:'dblclick'});
-    showBar('Menggambar batas wilayah: klik titik-titik sudut mengelilingi area, lalu tekan Selesai', 'polygon');
-  } else if (S.geom === 'Line'){
-    const c = type === 'sungai' ? RIVER : '#0f766e';
-    map.pm.enableDraw('Line', {templineStyle:{color:c, weight:4}, hintlineStyle:{color:c, dashArray:[5,5]}, pathOptions:{color:c, weight:5}, finishOn:'dblclick'});
-    showBar(`Menggambar ${S.label.toLowerCase()}: klik titik-titik di peta, lalu tekan Selesai`, 'line');
-  } else {
-    map.pm.enableDraw('Marker', {markerStyle:{icon: type === 'jembatan' ? bridgeIcon(GREY) : houseIcon(GREY)}, continueDrawing:false});
-    showBar(`Klik lokasi ${S.label.toLowerCase()} di peta`, 'point');
-  }
-}
-map.on('pm:create', e => {
-  const geom = e.layer.toGeoJSON().geometry;
-  map.removeLayer(e.layer);
-  map.pm.disableDraw(); hideBar();
-  if (geom.type === 'LineString' && geom.coordinates.length < 2){ toast('Garis minimal 2 titik'); return; }
-  if (geom.type === 'Polygon' && geom.coordinates[0].length < 4){ toast('Area minimal 3 titik'); return; }
-  openForm(drawType, {geometry: geom});
-});
-const activeDrawer = () => (drawType && SCHEMA[drawType].geom === 'Polygon') ? map.pm.Draw.Polygon : map.pm.Draw.Line;
-$('#drawUndo').onclick = () => { try { activeDrawer()._removeLastVertex(); } catch(e){} };
-$('#drawOk').onclick = () => {
-  if (editGeomId) return saveGeomEdit();
-  try {
-    const d = activeDrawer(), min = d === map.pm.Draw.Polygon ? 3 : 2;
-    if (d._layer && d._layer.getLatLngs().length >= min) d._finishShape();
-    else toast(`Tambahkan minimal ${min} titik dulu`);
-  } catch(e){ toast('Klik titik pertama/terakhir sekali lagi untuk selesai'); }
-};
-$('#drawCancel').onclick = () => { cancelAll(); toast('Dibatalkan'); };
-function cancelAll(){
-  map.pm.disableDraw();
-  if (editGeomId){ const l = featureLayers[editGeomId]; if (l && l.pm) l.pm.disable(); editGeomId = null; pendingRender = false; render(); }
-  hideBar();
-}
-
-function editGeom(id){
-  cancelAll(); map.closePopup();
-  const lyr = featureLayers[id]; if (!lyr) return;
-  editGeomId = id;
-  lyr.pm.enable({allowSelfIntersection:true, draggable:true});
-  if (lyr.dragging) lyr.dragging.enable();
-  const f = features.find(x => x.id === id);
-  showBar(f.geometry.type === 'Point' ? 'Geser ikon ke lokasi baru' : (f.geometry.type === 'Polygon' ? 'Geser titik sudut batas wilayah (klik kanan titik untuk menghapus)' : 'Geser titik-titik garis (klik kanan titik untuk menghapus)'), 'edit');
-}
-async function saveGeomEdit(){
-  const id = editGeomId, lyr = featureLayers[id];
-  const geom = lyr ? lyr.toGeoJSON().geometry : null;
-  if (lyr) lyr.pm.disable();
-  editGeomId = null; pendingRender = false; hideBar();
-  if (geom){
-    showLoading(true, 'Menyimpan posisi…');
-    try { await dbUpdate(id, {geometry: geom}); toast('Posisi disimpan'); }
-    catch(e){ dbErr(e, 'menyimpan posisi'); }
-    finally { showLoading(false); }
-  }
-  render();
-}
-
-/* ================= FORM ================= */
-let formCtx = null;
-function openModal(title, html){ $('#modalTitle').textContent = title; $('#modalContent').innerHTML = html; $('#modal').classList.remove('hidden'); }
-function closeModal(){ $('#modal').classList.add('hidden'); $('#modalContent').innerHTML = ''; formCtx = null; }
-$('#modalClose').onclick = closeModal;
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
-
-function openForm(layer, ctx){
-  const S = SCHEMA[layer];
-  const f = ctx.id ? features.find(x => x.id === ctx.id) : null;
-  const p = f ? f.props : {};
-  formCtx = {layer, id: ctx.id || null, geometry: ctx.geometry || (f && f.geometry)};
-  let html = '<form id="featForm"><div class="modal-body"><div class="form-grid">';
-  if (formCtx.geometry.type === 'LineString') html += `<div class="info-box">📏 Panjang terhitung otomatis: <b>${fmt(lineLength(formCtx.geometry.coordinates))} m</b></div>`;
-  else if (formCtx.geometry.type === 'Polygon'){ const a = polyArea(formCtx.geometry.coordinates); html += `<div class="info-box">📐 Luas terhitung otomatis: <b>${fmt(a/10000,2)} ha</b> (${fmt(a)} m²)</div>`; }
-  else html += `<div class="info-box">📍 Koordinat: ${formCtx.geometry.coordinates[1].toFixed(6)}, ${formCtx.geometry.coordinates[0].toFixed(6)}</div>`;
-  S.fields.forEach(fd => {
-    const v = p[fd.k] ?? '';
-    const lab = `<label>${esc(fd.l)}${fd.req?' <span class="req">*</span>':''}</label>`;
-    let inp;
-    if (fd.t === 'select') inp = `<select class="input" name="${fd.k}"><option value="">— Pilih —</option>${fd.o.map(o => `<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
-    else if (fd.t === 'textarea') inp = `<textarea class="input" name="${fd.k}" rows="2">${esc(v)}</textarea>`;
-    else if (fd.t === 'photo') inp = `<input type="file" accept="image/*" class="input" id="fotoInput">
-        <input type="hidden" name="foto" id="fotoData" value="${esc(v)}">
-        <img id="fotoPrev" class="photo-prev ${v?'':'hidden'}" ${v ? `data-foto="${esc(v)}" alt="Memuat foto…"` : ''}>
-        <button type="button" class="btn danger sm ${v?'':'hidden'}" id="fotoDel" style="margin-top:6px">Hapus foto</button>`;
-    else inp = `<input class="input" name="${fd.k}" type="${fd.t}" ${fd.t==='number'?'step="any" min="0"':''} value="${esc(v)}" ${fd.req?'required':''}>`;
-    html += `<div class="f${fd.half?' half':''}">${lab}${inp}</div>`;
-  });
-  html += `</div></div><div class="modal-foot"><button type="button" class="btn outline" id="formCancel">Batal</button><button type="submit" class="btn">💾 Simpan</button></div></form>`;
-  openModal((f ? 'Edit ' : 'Tambah ') + S.label, html);
-  fillFotos($('#modalContent'));
-
-  $('#formCancel').onclick = () => { closeModal(); if (!f) toast('Data tidak disimpan'); };
-  const fi = $('#fotoInput');
-  if (fi){
-    fi.onchange = () => {
-      const file = fi.files[0]; if (!file) return;
-      resizeImage(file, 640, data => {
-        $('#fotoPrev').removeAttribute('data-foto');
-        $('#fotoData').value = data; $('#fotoPrev').src = data;
-        $('#fotoPrev').classList.remove('hidden'); $('#fotoDel').classList.remove('hidden');
-      });
-    };
-    $('#fotoDel').onclick = () => { $('#fotoPrev').removeAttribute('data-foto'); $('#fotoPrev').removeAttribute('src'); $('#fotoData').value = ''; fi.value = ''; $('#fotoPrev').classList.add('hidden'); $('#fotoDel').classList.add('hidden'); };
-  }
-  $('#featForm').onsubmit = e => { e.preventDefault(); submitForm(new FormData(e.target)); };
-}
-
-function resizeImage(file, max, cb){
-  const r = new FileReader();
-  r.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const s = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement('canvas'); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      cb(c.toDataURL('image/jpeg', 0.7));
-    };
-    img.src = r.result;
-  };
-  r.readAsDataURL(file);
-}
-
-async function submitForm(fd){
-  const {layer, id, geometry} = formCtx; const S = SCHEMA[layer];
-  const props = {};
-  for (const field of S.fields){
-    let v = (fd.get(field.k) ?? '').toString().trim();
-    if (field.req && !v){ alert(`"${field.l}" wajib diisi.`); return; }
-    if (field.t === 'number' && v !== '') v = parseFloat(v.replace(',', '.'));
-    props[field.k] = v;
-  }
-  const btn = $('#featForm button[type="submit"]');
-  btn.disabled = true; btn.textContent = 'Menyimpan…';
-  try {
-    const old = id ? features.find(x => x.id === id) : null;
-    const oldFoto = old ? old.props.foto : null;
-    await prepareFoto(props);
-    if (id){
-      await dbUpdate(id, {props, geometry});
-      if (oldFoto && oldFoto !== props.foto) removeFoto([oldFoto]);
-    } else {
-      await dbInsert([{layer, geometry, props}]);
-    }
-    closeModal(); render();
-    toast(`${S.label} "${props.nama || props.kk}" tersimpan`);
-  } catch(e){
-    dbErr(e, 'menyimpan data');
-    btn.disabled = false; btn.textContent = '💾 Simpan';
-  }
-}
-
-/* ================= GPS ================= */
-let locLayer = L.layerGroup().addTo(map);
-function showLocation(lat, lng, acc){
-  locLayer.clearLayers();
-  if (acc) L.circle([lat,lng], {radius:acc, color:'#3b82f6', weight:1, fillOpacity:.12}).addTo(locLayer);
-  L.circleMarker([lat,lng], {radius:8, color:'#fff', weight:3, fillColor:'#2563eb', fillOpacity:1}).addTo(locLayer).bindTooltip('Lokasi Anda');
-}
-function getPosition(cb){
-  if (!navigator.geolocation){ alert('Perangkat ini tidak mendukung GPS.'); return; }
-  toast('Mencari lokasi…');
-  navigator.geolocation.getCurrentPosition(
-    pos => { const {latitude:lat, longitude:lng, accuracy} = pos.coords; showLocation(lat, lng, accuracy); cb(lat, lng, accuracy); },
-    err => alert('Lokasi tidak bisa didapat: ' + err.message + '\n\nPastikan GPS aktif dan izin lokasi diberikan. Di HP, aplikasi perlu dibuka lewat alamat https://.'),
-    {enableHighAccuracy:true, timeout:20000, maximumAge:0}
-  );
-}
-$('#btnLocate').onclick = () => getPosition((lat, lng, acc) => { map.setView([lat,lng], 18); toast(`Akurasi ±${Math.round(acc)} m`); });
-$('#btnMarkHere').onclick = () => {
-  openModal('Tandai di Lokasi Saya', `<div class="modal-body"><p style="margin-top:0">Lokasi GPS Anda saat ini akan ditandai sebagai:</p><div class="choice">
-    <button class="add-btn" data-here="rumah"><span class="ic" style="background:${SCHEMA.rumah.bg}">🏠</span>Rumah Warga</button>
-    <button class="add-btn" data-here="jembatan"><span class="ic" style="background:${SCHEMA.jembatan.bg}">🌉</span>Jembatan</button></div></div>`);
-  $$('[data-here]').forEach(b => b.onclick = () => {
-    const t = b.dataset.here; closeModal();
-    getPosition((lat, lng) => { map.setView([lat,lng], 18); if (isMobile()) setSidebar(false); openForm(t, {geometry:{type:'Point', coordinates:[lng, lat]}}); });
-  });
-};
-
-/* ================= EKSPOR / IMPOR ================= */
-function selectedFeatures(){ const l = $('#exportLayer').value; return l === 'all' ? features : features.filter(f => f.layer === l); }
-function suffix(){ const l = $('#exportLayer').value; return l === 'all' ? 'semua' : l; }
-
-$('#btnExportGeo').onclick = async () => {
-  const withFoto = $('#exportFoto').checked;
-  const links = {};
-  if (withFoto){
-    const paths = selectedFeatures().map(f => f.props.foto).filter(isPath);
-    if (paths.length){
-      showLoading(true, 'Menyiapkan link foto…');
-      try {
-        const {data, error} = await sb.storage.from(BUCKET).createSignedUrls(paths, 7*24*3600);
-        if (error) throw error;
-        data.forEach(d => { if (d.signedUrl) links[d.path] = d.signedUrl; });
-      } catch(e){ dbErr(e, 'membuat link foto'); }
-      finally { showLoading(false); }
-    }
-  }
-  const fc = {type:'FeatureCollection', name:'Data GIS ' + NAMA_DESA, features: selectedFeatures().map(f => {
-    const props = {id:f.id, layer:f.layer, ...f.props};
-    if (!withFoto || !props.foto) delete props.foto;
-    else props.foto = links[props.foto] || props.foto;
-    if (f.updated_by) props.diubah_oleh = f.updated_by;
-    if (f.updated_at) props.diubah_tgl = f.updated_at;
-    if (f.geometry.type === 'LineString') props.panjang_m = Math.round(featLength(f));
-    if (f.geometry.type === 'Polygon') props.luas_ha = Math.round(featArea(f)/100)/100;
-    return {type:'Feature', properties:props, geometry:f.geometry};
-  })};
-  if (!fc.features.length) return toast('Tidak ada data untuk diekspor');
-  download(`gis_senggigi_${suffix()}_${today()}.geojson`, JSON.stringify(fc, null, 1), 'application/geo+json');
-  toast(`${fc.features.length} data diekspor`);
-};
-
-function rowsFor(layer){
-  const S = SCHEMA[layer];
-  return features.filter(f => f.layer === layer).map(f => {
-    const r = {};
-    S.fields.forEach(fd => { r[fd.l.replace(' (opsional)','')] = fd.t === 'photo' ? (f.props[fd.k] ? 'Ada' : '-') : (f.props[fd.k] ?? ''); });
-    if (f.geometry.type === 'LineString') r['Panjang (m)'] = Math.round(featLength(f));
-    else if (f.geometry.type === 'Polygon'){ const w = isiWilayah(f); r['Luas (ha)'] = Math.round(featArea(f)/100)/100; r['Jumlah Rumah'] = w.rumah; r['Jumlah Jiwa'] = w.jiwa; r['Rumah Tidak Layak Huni'] = w.rtlh; }
-    else { r['Lintang'] = f.geometry.coordinates[1]; r['Bujur'] = f.geometry.coordinates[0]; }
-    return r;
-  });
-}
-$('#btnExportXlsx').onclick = () => {
-  if (typeof XLSX === 'undefined') return alert('Library Excel belum termuat (perlu internet). Gunakan Ekspor CSV.');
-  const l = $('#exportLayer').value; const list = l === 'all' ? LAYERS : [l];
-  const wb = XLSX.utils.book_new(); let n = 0;
-  list.forEach(layer => { const rows = rowsFor(layer); n += rows.length;
-    XLSX.utils.book_append_sheet(wb, rows.length ? XLSX.utils.json_to_sheet(rows) : XLSX.utils.aoa_to_sheet([['Belum ada data']]), SCHEMA[layer].label); });
-  if (!n) return toast('Tidak ada data untuk diekspor');
-  XLSX.writeFile(wb, `laporan_gis_senggigi_${suffix()}_${today()}.xlsx`);
-  toast('File Excel diunduh');
-};
-$('#btnExportCsv').onclick = () => {
-  const l = $('#exportLayer').value; const list = l === 'all' ? LAYERS : [l];
-  let n = 0;
-  list.forEach(layer => {
-    const rows = rowsFor(layer); if (!rows.length) return; n += rows.length;
-    const heads = Object.keys(rows[0]);
-    const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
-    const csv = '﻿' + [heads.map(q).join(';'), ...rows.map(r => heads.map(h => q(r[h])).join(';'))].join('\r\n');
-    download(`${layer}_senggigi_${today()}.csv`, csv, 'text/csv;charset=utf-8');
-  });
-  toast(n ? 'File CSV diunduh' : 'Tidak ada data untuk diekspor');
-};
-
-function inferLayer(geom, p){
-  if (p.layer && SCHEMA[p.layer]) return p.layer;
-  if (geom.type === 'Polygon') return 'batas';
-  if (geom.type === 'Point') return (p.kk || p.jiwa || p.rt) ? 'rumah' : 'jembatan';
-  return (p.rawan_banjir || /sungai|kali|saluran/i.test((p.jenis||'') + ' ' + (p.nama||''))) ? 'sungai' : 'jalan';
-}
-$('#importFile').onchange = e => {
-  const file = e.target.files[0]; if (!file) return;
-  const r = new FileReader();
-  r.onload = async () => {
-    try {
-      const gj = JSON.parse(r.result);
-      const list = gj.type === 'FeatureCollection' ? gj.features : gj.type === 'Feature' ? [gj] : [];
-      const as = $('#importAs').value; let ok = 0, skip = 0;
-      const rows = [];
-      list.forEach(ft => {
-        const g = ft.geometry; const p = {...(ft.properties||{})};
-        if (!g){ skip++; return; }
-        const parts = g.type === 'MultiLineString' ? g.coordinates.map(c => ({type:'LineString', coordinates:c}))
-                    : g.type === 'MultiPoint' ? g.coordinates.map(c => ({type:'Point', coordinates:c}))
-                    : g.type === 'MultiPolygon' ? g.coordinates.map(c => ({type:'Polygon', coordinates:c}))
-                    : (g.type === 'LineString' || g.type === 'Point' || g.type === 'Polygon') ? [g] : [];
-        if (!parts.length){ skip++; return; }
-        parts.forEach(geom => {
-          const c2 = c => c.slice(0,2);
-          geom = {type:geom.type, coordinates: geom.type === 'Point' ? c2(geom.coordinates)
-                  : geom.type === 'Polygon' ? geom.coordinates.map(r => r.map(c2)) : geom.coordinates.map(c2)};
-          let layer = as === 'auto' ? inferLayer(geom, p) : as;
-          const need = {Line:'LineString', Point:'Point', Polygon:'Polygon'}[SCHEMA[layer].geom];
-          if (geom.type !== need){ skip++; return; }
-          const props = {}; SCHEMA[layer].fields.forEach(fd => props[fd.k] = p[fd.k] ?? '');
-          if (!props.nama && !props.kk){ const nm = p.name || p.NAMA || p.Nama || ''; if (layer === 'rumah') props.kk = nm; else props.nama = nm; }
-          if (props.foto && !String(props.foto).startsWith('data:')) props.foto = ''; // link lama tidak dipakai
-          rows.push({layer, geometry: geom, props}); ok++;
-        });
-      });
-      if (!rows.length){ alert(`Tidak ada data yang bisa diimpor${skip ? ` (${skip} dilewati)` : ''}.`); e.target.value = ''; return; }
-      if (!confirm(`Tambahkan ${rows.length} data ke database online?`)){ e.target.value = ''; return; }
-      showLoading(true, 'Mengunggah data…');
-      try {
-        const nFoto = rows.filter(x => x.props.foto).length; let done = 0;
-        for (const row of rows){ if (row.props.foto){ await prepareFoto(row.props); $('#loadingText').textContent = `Mengunggah foto ${++done}/${nFoto}…`; } }
-        $('#loadingText').textContent = 'Menyimpan data…';
-        await dbInsert(rows);
-        render();
-        const all = Object.values(featureLayers);
-        if (all.length) map.fitBounds(L.featureGroup(all).getBounds(), {padding:[40,40]});
-        alert(`Impor selesai: ${ok} data ditambahkan${skip ? `, ${skip} dilewati (jenis geometri tidak cocok)` : ''}.`);
-      } catch(err){ dbErr(err, 'mengimpor data'); await loadAll(); }
-      finally { showLoading(false); }
-    } catch(err){ alert('File tidak valid. Pastikan formatnya GeoJSON.\n' + err.message); }
-    e.target.value = '';
-  };
-  r.readAsText(file);
-};
-
-/* Gambar & cetak */
-let shooter = null;
-try { if (L.simpleMapScreenshoter) shooter = L.simpleMapScreenshoter({hidden:true, mimeType:'image/png'}).addTo(map); } catch(e){}
-$('#btnShot').onclick = () => {
-  if (!shooter) return alert('Fitur simpan gambar belum termuat (perlu internet). Gunakan Cetak Peta lalu pilih "Simpan sebagai PDF".');
-  toast('Membuat gambar peta…');
-  shooter.takeScreen('blob', {}).then(blob => { download(`peta_senggigi_${today()}.png`, blob); toast('Gambar peta diunduh'); })
-    .catch(err => alert('Gagal membuat gambar: ' + err + '\nCoba gunakan Cetak Peta.'));
-};
-$('#btnPrint').onclick = () => {
-  $('#printDate').textContent = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
-  if (isMobile()) setSidebar(false);
-  setTimeout(() => window.print(), 400);
-};
-
-/* Kelola data */
-$('#btnReload').onclick = () => loadAll().then(() => toast('Data diperbarui dari server'));
-$('#btnDummy').onclick = async () => {
-  if (!confirm('Tambahkan data contoh ke database online?\nData contoh ini akan terlihat oleh semua petugas. Hapus lagi bila sudah tidak diperlukan.')) return;
-  showLoading(true, 'Menambahkan data contoh…');
-  try {
-    await dbInsert(dummyData().map(({layer, geometry, props}) => ({layer, geometry, props})));
-    render(); map.setView(CENTER, ZOOM_AWAL); toast('Data contoh ditambahkan');
-  } catch(e){ dbErr(e, 'menambahkan data contoh'); }
-  finally { showLoading(false); }
-};
-$('#btnClear').onclick = async () => {
-  const ketik = prompt(`PERINGATAN: Semua data (${features.length} objek) akan dihapus dari database online untuk SEMUA petugas, termasuk fotonya.\n\nDisarankan ekspor GeoJSON dulu sebagai cadangan.\n\nKetik HAPUS untuk melanjutkan:`);
-  if (ketik === null) return;
-  if (ketik.trim().toUpperCase() !== 'HAPUS') return alert('Dibatalkan. Teks yang diketik tidak sesuai.');
-  showLoading(true, 'Menghapus semua data…');
-  try {
-    const fotos = features.map(f => f.props.foto);
-    const {error} = await sb.from(TABLE).delete().not('id', 'is', null);
-    if (error) throw error;
-    await removeFoto(fotos);
-    features = []; render(); toast('Semua data dihapus');
-  } catch(e){ dbErr(e, 'menghapus data'); await loadAll(); }
-  finally { showLoading(false); }
-};
-
-/* ================= API untuk popup ================= */
-window.App = {
-  editAttr(id){ map.closePopup(); const f = features.find(x => x.id === id); if (f) openForm(f.layer, {id}); },
-  editGeom,
-  async remove(id){
-    const f = features.find(x => x.id === id); if (!f) return;
-    if (!confirm(`Hapus ${SCHEMA[f.layer].label.toLowerCase()} "${displayName(f)}"?\nData akan terhapus untuk semua petugas dan tidak bisa dibatalkan.`)) return;
-    try {
-      await dbDelete(id);
-      removeFoto([f.props.foto]);
-      map.closePopup(); render(); toast('Data dihapus');
-    } catch(e){ dbErr(e, 'menghapus data'); }
-  }
-};
-map.on('popupopen', e => fillFotos(e.popup.getElement()));
-
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('#modal').classList.contains('hidden')) closeModal(); else cancelAll(); } });
-window.addEventListener('resize', () => map.invalidateSize());
-
-/* ================= LOGIN & MULAI ================= */
-let started = false;
-async function startApp(session){
-  $('#loginScreen').classList.add('hidden');
-  $('#userEmail').textContent = session.user.email;
-  if (started) return;
-  started = true;
-  await loadAll();
-  subscribeRealtime();
-}
-function showLogin(){
-  started = false;
-  if (channel){ sb.removeChannel(channel); channel = null; }
-  features = []; render(); setSync('wait');
-  $('#loginPass').value = '';
-  $('#loginScreen').classList.remove('hidden');
-}
-
-render();
-if (!sb){
-  $('#loginBox').classList.add('setup-box');
-  $('#loginBox').innerHTML = window.supabase || CONFIGURED === false ? `
-    <div style="font-size:34px">⚙️</div><h2>Aplikasi belum disambungkan ke database</h2>
-    <p>Buka file <code>index.html</code> dengan Notepad, cari baris berikut di bagian atas skrip, lalu isi dengan data proyek Supabase Anda:</p>
-    <p><code>const SUPABASE_URL = 'ISI_PROJECT_URL';</code><br><code>const SUPABASE_KEY = 'ISI_ANON_KEY';</code></p>
-    <p>Nilainya ada di Supabase → <b>Project Settings → API</b> (Project URL dan anon/publishable key). Simpan file, lalu buka/unggah lagi.</p>`
-  : `<div style="font-size:34px">📡</div><h2>Tidak bisa memuat aplikasi</h2><p>Library Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.</p>`;
-} else {
-  sb.auth.onAuthStateChange((event, session) => {
-    // jalankan di luar callback agar tidak mengunci proses auth Supabase
-    setTimeout(() => { if (session) startApp(session); else showLogin(); }, 0);
-  });
-  $('#loginForm').onsubmit = async e => {
-    e.preventDefault();
-    const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'Memeriksa…'; $('#loginErr').textContent = '';
-    const {error} = await sb.auth.signInWithPassword({email: $('#loginEmail').value.trim(), password: $('#loginPass').value});
-    btn.disabled = false; btn.textContent = 'Masuk';
-    if (error) $('#loginErr').textContent = /Invalid login/i.test(error.message) ? 'Email atau kata sandi salah.'
-      : /Email not confirmed/i.test(error.message) ? 'Email belum dikonfirmasi. Minta admin mencentang "Auto Confirm User".'
-      : /fetch|network/i.test(error.message) ? 'Tidak ada koneksi internet.' : error.message;
-  };
-  $('#btnLogout').onclick = async () => { if (confirm('Keluar dari aplikasi?')) await sb.auth.signOut(); };
-}
-})();
-</script>
+<script src="config.js"></script>
+<script src="schema.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+<script src="admin.js"></script>
 </body>
 </html>

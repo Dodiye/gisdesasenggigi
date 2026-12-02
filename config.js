@@ -5,8 +5,8 @@
    data dilindungi oleh login + aturan keamanan (RLS) di database.
    ===================================================================== */
 window.APP_CONFIG = {
-  SUPABASE_URL:https://gtvedksheaclmkhxdtbu.supabase.co
-  SUPABASE_KEY:sb_publishable_fjr5nxxKtMpeOzZ2zhqbBw_gYC3kg0V
+  SUPABASE_URL: 'https://gtvedksheaclmkhxdtbu.supabase.co'
+  SUPABASE_KEY: 'sb_publishable_fjr5nxxKtMpeOzZ2zhqbBw_gYC3kg0V'
 
   NAMA_DESA:  'Desa Senggigi',
   KECAMATAN:  'Batu Layar',

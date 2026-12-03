@@ -18,10 +18,10 @@ window.App = {
 $('#lightbox').onclick = () => $('#lightbox').classList.add('hidden');
 
 /* ---------- Riwayat ---------- */
-const AKSI_LABEL = {'tambah':'➕ Ditambahkan', 'ubah':'✏️ Diubah', 'hapus':'🗑️ Dihapus', 'pulihkan':'♻️ Dipulihkan', 'hapus permanen':'❌ Dihapus permanen'};
+const AKSI_LABEL = {'tambah':'➕ Ditambahkan', 'ubah':'✏️ Diubah', 'gabung':'🔗 Digabungkan (menerima bagian lain)', 'digabung':'🔗 Digabung ke data lain', 'hapus':'🗑️ Dihapus', 'pulihkan':'♻️ Dipulihkan', 'hapus permanen':'❌ Dihapus permanen'};
 function diffText(e){
   const a = (e.data_lama && e.data_lama.props) || {}, b = (e.data_baru && e.data_baru.props) || {};
-  if (e.aksi !== 'ubah') return '';
+  if (e.aksi !== 'ubah' && e.aksi !== 'gabung') return '';
   const out = [];
   const layer = e.layer && SCHEMA[e.layer] ? e.layer : null;
   new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => {
@@ -43,7 +43,7 @@ async function showHistory(id){
     $('#histBody').innerHTML = data.length ? data.map(e => `<div class="hist-item ${esc(e.aksi)}">
         <div class="h"><b>${AKSI_LABEL[e.aksi] || esc(e.aksi)}</b> · ${tglID(e.waktu)} · ${esc(e.oleh || '')}</div>
         <div class="d">${diffText(e)}</div>
-        ${isAdmin() && e.data_baru && (e.aksi === 'ubah' || e.aksi === 'tambah') ? `<button class="btn outline sm" style="margin-top:5px" data-restore="${e.id}">↩️ Kembalikan ke versi ini</button>` : ''}
+        ${isAdmin() && e.data_baru && (e.aksi === 'ubah' || e.aksi === 'tambah' || e.aksi === 'gabung') ? `<button class="btn outline sm" style="margin-top:5px" data-restore="${e.id}">↩️ Kembalikan ke versi ini</button>` : ''}
       </div>`).join('') : '<p class="muted">Belum ada riwayat (data dibuat sebelum fitur riwayat aktif).</p>';
     $$('[data-restore]').forEach(b => b.onclick = () => {
       const e = data.find(x => String(x.id) === b.dataset.restore);

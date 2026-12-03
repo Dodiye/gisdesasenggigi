@@ -127,6 +127,7 @@ function dbErr(e, aksi){
   else if (isNetErr(e)) m = 'Tidak ada koneksi internet.';
   else if (/row-level security|permission|not allowed|Unauthorized|Tidak diizinkan|Hanya admin/i.test(m)) m = 'Akun Anda tidak punya izin untuk tindakan ini. ' + (/Hanya admin/.test(m) ? m : '');
   else if (/Bucket not found/i.test(m)) m = 'Bucket foto belum dibuat. Jalankan skrip setup SQL.';
+  else if (/gabungkan_fitur/i.test(m) && /does not exist|Could not find/i.test(m)) m = 'Fitur gabung belum aktif di database. Jalankan file update-v2.1-gabung.sql di Supabase → SQL Editor.';
   else if (/function .* does not exist|relation .* does not exist|column .* does not exist/i.test(m)) m = 'Database belum diperbarui ke versi 2. Jalankan file setup-supabase-v2.sql di Supabase.\n(' + m + ')';
   alert(`Gagal ${aksi}.\n${m}`);
 }

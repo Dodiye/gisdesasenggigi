@@ -64,7 +64,13 @@ function iconFor(f){
 function placeholderIcon(layer){ return iconFor({layer, props:{}, _pending:false}); }
 function riverWeight(lebar){ const w = Number(lebar)||0; return w >= 10 ? 7 : w >= 4 ? 5 : 3; }
 function pathStyle(f){
-  const s = pathStyleBase(f); if (s) s.renderer = featRenderer; return s;
+  const s = pathStyleBase(f); if (!s) return s;
+  s.renderer = featRenderer;
+  if (selectMode && f.layer === selectMode.layer){
+    if (f.id === selectMode.baseId) Object.assign(s, {color:'#f59e0b', weight:(s.weight||3)+4, dashArray:null, opacity:1, fillOpacity:.3});
+    else if (selectMode.ids.has(f.id)) Object.assign(s, {color:'#facc15', weight:(s.weight||3)+4, dashArray:null, opacity:1, fillOpacity:.3});
+  }
+  return s;
 }
 function pathStyleBase(f){
   const p = f.props, op = f._pending ? .55 : .9;
@@ -117,6 +123,8 @@ function popupHtml(id){
   const pend = f._pending ? `<div class="pending-note">⏳ Belum terkirim ke server — akan dikirim otomatis saat ada sinyal.</div>` : '';
   let acts = '';
   if (canEdit()) acts += `<button onclick="App.editAttr('${id}')">✏️ Edit</button><button onclick="App.editGeom('${id}')">📐 ${g.type === 'Point' ? 'Pindah' : 'Ubah Bentuk'}</button>`;
+  if (canEdit() && g.type === 'LineString' && App.extend) acts += `<button onclick="App.extend('${id}')">➕ Lanjutkan</button>`;
+  if (canEdit() && g.type !== 'Point' && App.merge) acts += `<button onclick="App.merge('${id}')">🔗 Gabungkan</button>`;
   if (USER && !PUBLIC_MODE && !String(id).startsWith('tmp')) acts += `<button onclick="App.history('${id}')">🕘 Riwayat</button>`;
   if (isAdmin()) acts += `<button class="del" onclick="App.remove('${id}')">🗑️ Hapus</button>`;
   return `<div class="pp"><div class="pp-type">${S.icon} ${S.label}</div><h4>${esc(displayName(f))}</h4>
@@ -145,7 +153,8 @@ function render(){
   [...features].sort((a,b) => (layerRank(a.layer)-layerRank(b.layer)) || ((TINGKAT_ORDER[a.props.tingkat]??0) - (TINGKAT_ORDER[b.props.tingkat]??0))).forEach(f => {
     if (!SCHEMA[f.layer] || !passFilter(f)) return;
     const lyr = makeLayer(f);
-    lyr.bindPopup(() => popupHtml(f.id), {maxWidth:320, minWidth:240});
+    if (selectMode){ if (f.layer === selectMode.layer && f.id !== selectMode.baseId) lyr.on('click', e => { L.DomEvent.stop(e); toggleMergeSelect(f.id); }); }
+    else lyr.bindPopup(() => popupHtml(f.id), {maxWidth:320, minWidth:240});
     groups[f.layer].addLayer(lyr);
     featureLayers[f.id] = lyr;
   });
@@ -410,12 +419,13 @@ function renderStats(){
 
 /* ---------- Menggambar & mengubah bentuk ---------- */
 let drawType = null, editGeomId = null, track = null;
+let selectMode = null, extendCtx = null;   // mode pilih-untuk-gabung & lanjutkan garis (lihat merge.js)
 function showBar(msg, mode){
   $('#drawMsg').textContent = msg;
   $('#drawUndo').classList.toggle('hidden', mode !== 'line' && mode !== 'polygon');
   $('#drawPause').classList.toggle('hidden', mode !== 'track');
   $('#drawOk').classList.toggle('hidden', mode === 'point');
-  $('#drawOk').textContent = mode === 'edit' ? 'Simpan Posisi' : 'Selesai';
+  $('#drawOk').textContent = mode === 'edit' ? 'Simpan Posisi' : mode === 'merge' ? 'Gabungkan' : 'Selesai';
   $('#drawBar').classList.remove('hidden');
 }
 function hideBar(){ $('#drawBar').classList.add('hidden'); }
@@ -442,12 +452,14 @@ map.on('pm:create', e => {
   map.removeLayer(e.layer); map.pm.disableDraw(); hideBar();
   if (geom.type === 'LineString' && geom.coordinates.length < 2) return toast('Garis minimal 2 titik');
   if (geom.type === 'Polygon' && geom.coordinates[0].length < 4) return toast('Area minimal 3 titik');
+  if (extendCtx){ const c = extendCtx; extendCtx = null; return finishExtend(c.id, geom.coordinates); }
   openForm(drawType, {geometry:geom});
 });
 const activeDrawer = () => (drawType && SCHEMA[drawType].geom === 'Polygon') ? map.pm.Draw.Polygon : map.pm.Draw.Line;
 $('#drawUndo').onclick = () => { try { activeDrawer()._removeLastVertex(); } catch(e){} };
 $('#drawPause').onclick = () => { if (!track) return; track.paused = !track.paused; $('#drawPause').textContent = track.paused ? '▶ Lanjut' : '⏸ Jeda'; $('#drawMsg').textContent = trackMsg(); };
 $('#drawOk').onclick = () => {
+  if (selectMode) return doMerge();
   if (track) return finishTrack();
   if (editGeomId) return saveGeomEdit();
   try { const d = activeDrawer(), min = d === map.pm.Draw.Polygon ? 3 : 2;
@@ -458,6 +470,8 @@ $('#drawCancel').onclick = () => { cancelAll(); toast('Dibatalkan'); };
 let editLayer = null;
 function cancelAll(){
   map.pm.disableDraw();
+  extendCtx = null;
+  if (selectMode){ selectMode = null; render(); }
   if (track) stopTrack();
   if (editGeomId){ endEditLayer(); editGeomId = null; pendingRender = false; render(); }
   hideBar();
@@ -553,6 +567,7 @@ function stopTrack(){
 }
 function finishTrack(){
   const t = stopTrack(); if (!t) return;
+  if (t.extendId){ if (t.pts.length < 2) return toast(`Titik terekam terlalu sedikit (${t.pts.length}).`, 4000); return finishExtend(t.extendId, t.pts); }
   const isPoly = SCHEMA[t.type].geom === 'Polygon';
   if (t.pts.length < (isPoly ? 3 : 2)) return toast(`Titik terekam terlalu sedikit (${t.pts.length}). Coba lagi di tempat terbuka.`, 4000);
   const geometry = isPoly ? {type:'Polygon', coordinates:[[...t.pts, t.pts[0]]]} : {type:'LineString', coordinates:t.pts};

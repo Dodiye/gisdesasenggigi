@@ -70,6 +70,7 @@
     <nav class="tabs">
       <button data-tab="peta" class="active">Peta</button>
       <button data-tab="data">Data</button>
+      <button data-tab="warga" data-perm="edit">Warga</button>
       <button data-tab="statistik">Statistik</button>
       <button data-tab="laporan">Laporan</button>
       <button data-tab="admin" data-perm="admin">Admin</button>
@@ -118,6 +119,9 @@
       <div class="tbl-wrap"><table class="dt" id="dataTable"></table></div>
       <p class="muted">Klik judul kolom untuk mengurutkan. Klik baris untuk melihat di peta.</p>
     </section>
+
+    <!-- TAB WARGA -->
+    <section id="tab-warga" class="tab" data-perm="edit"><div id="wargaBox" class="muted">Memuat data warga…</div></section>
 
     <!-- TAB STATISTIK -->
     <section id="tab-statistik" class="tab"><div id="statsBox"></div></section>
@@ -232,6 +236,7 @@
 <script src="admin.js"></script>
 <script src="osm.js"></script>
 <script src="merge.js"></script>
+<script src="warga.js"></script>
 <script>
   if (!window.APP_CONFIG && !__errs.some(function(m){ return /config/.test(m); }))
     __errs.push('config.js tidak terbaca. Periksa nama file (harus config.js) dan isinya.');

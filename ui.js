@@ -118,6 +118,7 @@ function popupHtml(id){
 
   const fotos = PUBLIC_MODE ? [] : getFotos(f);
   const gal = fotos.length ? `<div class="gallery">${fotos.map(ft => `<figure><img data-foto="${esc(ft.p)}" data-cap="${esc(tglID(ft.t, false))}" alt="…" onclick="App.lightbox(this)"><figcaption>${esc(tglID(ft.t, false))}</figcaption></figure>`).join('')}</div>` : '';
+  const famHtml = typeof keluargaPopupHtml === 'function' && f.layer === 'rumah' ? keluargaPopupHtml(id) : '';
   const osmSrc = f.props.osm_id ? `<div class="meta">Sumber awal: <a href="https://www.openstreetmap.org/${esc(f.props.osm_id)}" target="_blank" rel="noopener">OpenStreetMap</a></div>` : '';
   const meta = f.updated_at && !PUBLIC_MODE ? `<div class="meta">Diperbarui ${tglID(f.updated_at)}${f.updated_by ? ' oleh ' + esc(f.updated_by) : ''}</div>` : '';
   const pend = f._pending ? `<div class="pending-note">⏳ Belum terkirim ke server — akan dikirim otomatis saat ada sinyal.</div>` : '';
@@ -128,7 +129,7 @@ function popupHtml(id){
   if (USER && !PUBLIC_MODE && !String(id).startsWith('tmp')) acts += `<button onclick="App.history('${id}')">🕘 Riwayat</button>`;
   if (isAdmin()) acts += `<button class="del" onclick="App.remove('${id}')">🗑️ Hapus</button>`;
   return `<div class="pp"><div class="pp-type">${S.icon} ${S.label}</div><h4>${esc(displayName(f))}</h4>
-    <table>${rows}</table>${gal}${pend}${meta}${osmSrc}${acts ? `<div class="pp-actions">${acts}</div>` : ''}</div>`;
+    <table>${rows}</table>${famHtml}${gal}${pend}${meta}${osmSrc}${acts ? `<div class="pp-actions">${acts}</div>` : ''}</div>`;
 }
 map.on('popupopen', e => fillFotos(e.popup.getElement()));
 
@@ -153,7 +154,8 @@ function render(){
   [...features].sort((a,b) => (layerRank(a.layer)-layerRank(b.layer)) || ((TINGKAT_ORDER[a.props.tingkat]??0) - (TINGKAT_ORDER[b.props.tingkat]??0))).forEach(f => {
     if (!SCHEMA[f.layer] || !passFilter(f)) return;
     const lyr = makeLayer(f);
-    if (selectMode){ if (f.layer === selectMode.layer && f.id !== selectMode.baseId) lyr.on('click', e => { L.DomEvent.stop(e); toggleMergeSelect(f.id); }); }
+    if (pickMode){ if (f.layer === pickMode.layer) lyr.on('click', e => { L.DomEvent.stop(e); const cb = pickMode.onPick; pickMode = null; hideBar(); render(); cb(f.id); }); }
+    else if (selectMode){ if (f.layer === selectMode.layer && f.id !== selectMode.baseId) lyr.on('click', e => { L.DomEvent.stop(e); toggleMergeSelect(f.id); }); }
     else lyr.bindPopup(() => popupHtml(f.id), {maxWidth:320, minWidth:240});
     groups[f.layer].addLayer(lyr);
     featureLayers[f.id] = lyr;
@@ -232,6 +234,7 @@ $$('.tabs button').forEach(b => b.onclick = () => {
   $$('.tabs button').forEach(x => x.classList.toggle('active', x === b));
   $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + b.dataset.tab));
   if (b.dataset.tab === 'admin' && typeof loadAdminPanel === 'function') loadAdminPanel();
+  if (typeof onTabOpen === 'function') onTabOpen(b.dataset.tab);
 });
 const availLayers = () => PUBLIC_MODE ? PUBLIC_LAYERS : LAYERS;
 
@@ -419,7 +422,8 @@ function renderStats(){
 
 /* ---------- Menggambar & mengubah bentuk ---------- */
 let drawType = null, editGeomId = null, track = null;
-let selectMode = null, extendCtx = null;   // mode pilih-untuk-gabung & lanjutkan garis (lihat merge.js)
+let selectMode = null, extendCtx = null;
+let pickMode = null, pinCtx = null;      // pilih rumah / pin rumah untuk keluarga (lihat warga.js)   // mode pilih-untuk-gabung & lanjutkan garis (lihat merge.js)
 function showBar(msg, mode){
   $('#drawMsg').textContent = msg;
   $('#drawUndo').classList.toggle('hidden', mode !== 'line' && mode !== 'polygon');
@@ -453,6 +457,7 @@ map.on('pm:create', e => {
   if (geom.type === 'LineString' && geom.coordinates.length < 2) return toast('Garis minimal 2 titik');
   if (geom.type === 'Polygon' && geom.coordinates[0].length < 4) return toast('Area minimal 3 titik');
   if (extendCtx){ const c = extendCtx; extendCtx = null; return finishExtend(c.id, geom.coordinates); }
+  if (pinCtx){ const c = pinCtx; pinCtx = null; return openForm('rumah', {geometry:geom, prefill:c.prefill, linkKeluarga:c.ids}); }
   openForm(drawType, {geometry:geom});
 });
 const activeDrawer = () => (drawType && SCHEMA[drawType].geom === 'Polygon') ? map.pm.Draw.Polygon : map.pm.Draw.Line;
@@ -470,8 +475,8 @@ $('#drawCancel').onclick = () => { cancelAll(); toast('Dibatalkan'); };
 let editLayer = null;
 function cancelAll(){
   map.pm.disableDraw();
-  extendCtx = null;
-  if (selectMode){ selectMode = null; render(); }
+  extendCtx = null; pinCtx = null;
+  if (selectMode || pickMode){ selectMode = null; pickMode = null; render(); }
   if (track) stopTrack();
   if (editGeomId){ endEditLayer(); editGeomId = null; pendingRender = false; render(); }
   hideBar();
@@ -593,8 +598,8 @@ function onIdSwapped(tmp, real){
 function openForm(layer, ctx){
   const S = SCHEMA[layer];
   const f = ctx.id ? features.find(x => x.id === ctx.id) : null;
-  const p = f ? f.props : {};
-  formCtx = {layer, id:ctx.id || null, geometry:ctx.geometry || (f && f.geometry), fotos:getFotos(f || {props:{}}).map(x => ({...x})),
+  const p = f ? f.props : (ctx.prefill || {});
+  formCtx = {layer, id:ctx.id || null, linkKeluarga:ctx.linkKeluarga || null, geometry:ctx.geometry || (f && f.geometry), fotos:getFotos(f || {props:{}}).map(x => ({...x})),
     priv0:{nik: f && isAdmin() && privCache[f.id] ? privCache[f.id].nik || '' : '', hp: f && isAdmin() && privCache[f.id] ? privCache[f.id].hp || '' : ''}};
   const g = formCtx.geometry;
   let html = '<form id="featForm" novalidate><div class="modal-body"><div class="form-grid">';
@@ -690,7 +695,11 @@ async function submitForm(form){
   if (warns.length && !confirm('Periksa dulu:\n\n• ' + warns.join('\n• ') + '\n\nTetap simpan?')) return;
 
   if (id) mutate({t:'update', id, patch:{props, geometry}, priv});
-  else mutate({t:'insert', tmp:'tmp-' + uid(), row:{layer, geometry, props}, priv});
+  else {
+    const tmp = 'tmp-' + uid();
+    mutate({t:'insert', tmp, row:{layer, geometry, props}, priv});
+    if (formCtx.linkKeluarga) mutate({t:'link', id:tmp, keluarga:formCtx.linkKeluarga});
+  }
   closeModal();
   toast(navigator.onLine ? `${S.label} "${props.nama || props.kk}" disimpan` : `📴 Disimpan di perangkat — dikirim otomatis saat ada sinyal`, 3500);
 }

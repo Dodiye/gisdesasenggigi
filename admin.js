@@ -129,8 +129,9 @@ $('#btnBackup').onclick = async () => {
     await fetchAllPrivate();
     const {data:hist} = await sb.from('riwayat').select('*').order('waktu', {ascending:false}).limit(5000);
     const {data:users} = await sb.from('profiles').select('email,role');
+    const warga = typeof keluarga !== 'undefined' && keluarga.length ? {keluarga: keluarga.map(k => ({...k, no_kk: kkPriv[k.id] || ''})), penduduk: penduduk.map(p => ({...p, nik: nikPriv[p.id] || ''}))} : null;
     const fc = {type:'FeatureCollection', name:'Cadangan WebGIS ' + NAMA_DESA,
-      cadangan:{dibuat:new Date().toISOString(), oleh:USER.email, catatan:'File ini berisi NIK & No. HP lengkap. Simpan di tempat aman.', pengguna:users || [], riwayat:hist || []},
+      cadangan:{dibuat:new Date().toISOString(), oleh:USER.email, catatan:'File ini berisi NIK & No. HP lengkap. Simpan di tempat aman.', pengguna:users || [], riwayat:hist || [], warga},
       features: features.filter(f => !String(f.id).startsWith('tmp')).map(f => ({type:'Feature', geometry:f.geometry,
         properties:{id:f.id, layer:f.layer, ...f.props, ...(privCache[f.id] ? {nik:privCache[f.id].nik, hp:privCache[f.id].hp} : {}), dibuat:f.created_at, diubah:f.updated_at, diubah_oleh:f.updated_by}}))};
     download(`cadangan_webgis_${today()}.json`, JSON.stringify(fc), 'application/json');
@@ -471,6 +472,7 @@ async function enterApp(session){
   if (ROLE === 'none') alert('Akun Anda belum memiliki peran.\nMinta admin menetapkan peran Anda di menu Admin → Pengguna.');
   await loadAll();
   subscribeRealtime(); flush();
+  if (typeof loadWarga === 'function') loadWarga();
   if (isAdmin()){ const last = localStorage.getItem('webgis_lastbackup'); if (!last || Date.now() - new Date(last) > 7*864e5) setTimeout(() => toast('💾 Pengingat: sudah lebih dari 7 hari sejak cadangan terakhir. Buka menu Admin → Unduh Cadangan.', 6000), 2500); }
 }
 function enterPublic(){
@@ -480,6 +482,7 @@ function enterPublic(){
   applyRoleUI(); loadAll();
 }
 function showLogin(){
+  if (typeof keluarga !== 'undefined'){ keluarga = []; penduduk = []; kkPriv = {}; nikPriv = {}; }
   currentUid = null; USER = null; ROLE = 'none'; PUBLIC_MODE = false; privCache = {}; queue = [];
   if (channel){ sb.removeChannel(channel); channel = null; }
   features = []; applyRoleUI(); render();

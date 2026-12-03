@@ -230,6 +230,8 @@ function applyLocal(op){
     f._pending = true;
   }
   else if (op.t === 'delete') features = features.filter(x => x.id !== op.id);
+  else if ((op.t === 'link' || op.t === 'unlink') && typeof keluarga !== 'undefined')
+    keluarga.forEach(k => { if (op.keluarga.includes(k.id)) k.rumah_id = op.t === 'link' ? op.id : null; });
 }
 function mutate(op){
   if ((op.t === 'update' || op.t === 'delete') && String(op.id).startsWith('tmp')){
@@ -257,6 +259,7 @@ function swapId(tmp, real){
     if (op.id === tmp) op.id = real;
     if (op.t === 'priv') op.items.forEach(it => { if (it.id === tmp) it.id = real; });
   });
+  if (typeof keluarga !== 'undefined') keluarga.forEach(k => { if (k.rumah_id === tmp) k.rumah_id = real; });
   if (typeof onIdSwapped === 'function') onIdSwapped(tmp, real);
 }
 let flushing = false;
@@ -311,6 +314,9 @@ async function execOp(op){
     }
   } else if (op.t === 'priv'){
     await savePriv(op.items);
+  } else if (op.t === 'link' || op.t === 'unlink'){
+    const {error} = await sb.from('keluarga').update({rumah_id: op.t === 'link' ? op.id : null}).in('id', op.keluarga);
+    if (error) throw error;
   } else if (op.t === 'delete'){
     const {error} = await sb.from(TABLE).update({deleted_at:new Date().toISOString()}).eq('id', op.id);
     if (error) throw error;

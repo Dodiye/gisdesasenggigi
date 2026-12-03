@@ -247,3 +247,21 @@ tr.pending td:first-child::before{content:'⏳ '}
   body.printing .leaflet-control-zoom,body.printing .leaflet-control-layers{display:none}
   body.printing .legend.closed .lb{display:block}
 }
+
+/* Warga & kependudukan */
+.wg-ctrl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.wg-ctrl .input{padding:8px}
+.wg-status{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.wg-status.on{background:#dcfce7;color:#166534}.wg-status.off{background:#f1f5f9;color:#475569}.wg-status.lost{background:#fef3c7;color:#92400e}
+.kv{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+.kv td{padding:4px 0;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.kv td:first-child{color:var(--muted);width:38%}
+.fam-box{margin-top:8px;padding:7px 9px;background:#f0fdfa;border-radius:8px;font-size:12.5px}
+.pyr-row{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:4px;font-size:11px;margin:2px 0}
+.pyr-l{display:flex;justify-content:flex-end;align-items:center;gap:4px}
+.pyr-r{display:flex;align-items:center;gap:4px}
+.pyr-l span.b{background:#3b82f6;height:11px;border-radius:3px 0 0 3px;display:block}
+.pyr-r span.b{background:#ec4899;height:11px;border-radius:0 3px 3px 0;display:block}
+.pyr-mid{text-align:center;color:var(--muted)}
+.map-tbl{font-size:12px}
+.map-tbl select{padding:5px;font-size:12px}
